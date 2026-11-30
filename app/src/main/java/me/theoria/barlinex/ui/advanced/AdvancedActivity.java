@@ -27,6 +27,7 @@ import me.theoria.barlinex.ui.common.WindowsInsetHelper;
 import me.theoria.barlinex.ui.decode.DecodeActivity;
 import me.theoria.barlinex.ui.history.HistoryActivity;
 import me.theoria.barlinex.ui.main.MainActivity;
+import me.theoria.barlinex.ui.options.OptionsActivity;
 
 public class AdvancedActivity extends AppCompatActivity {
 
@@ -50,6 +51,8 @@ public class AdvancedActivity extends AppCompatActivity {
 
         initializeViews();
         initializeWindowInsets();
+
+        setupSettingsNavigation();
 
         setupAdvancedOptionSelect();
         setupBottomNavigation();
@@ -81,6 +84,19 @@ public class AdvancedActivity extends AppCompatActivity {
             } else {
                 openDecoder();
             }
+        });
+    }
+
+    private void setupSettingsNavigation() {
+
+        findViewById(R.id.buttonSettings).setOnClickListener(view -> {
+
+            Intent intent = new Intent(
+                    AdvancedActivity.this,
+                    OptionsActivity.class
+            );
+
+            startActivity(intent);
         });
     }
 

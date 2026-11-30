@@ -45,4 +45,7 @@
     <string name="barcode_content_field">Barcode Content</string>
     <string name="barcode_name">Barcode Name</string>
     <string name="barcode_type">Barcode Type</string>
+    <string name="quick_generator">Quick Generator</string>
+    <string name="ellipses">...</string>
+    <string name="barcode_selection">Barcode Selection</string>
 </resources>

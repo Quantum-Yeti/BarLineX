@@ -18,15 +18,18 @@ public class BarcodeRestoreController {
 
     private final MainViewModel mainViewModel;
     private final BarcodeInputController inputController;
+    private final QrTemplateController qrTemplateController;
     private final EditText barcodeNameInput;
 
     public BarcodeRestoreController(
             MainViewModel mainViewModel,
             BarcodeInputController inputController,
+            QrTemplateController qrTemplateController,
             EditText barcodeNameInput
     ) {
         this.mainViewModel = mainViewModel;
         this.inputController = inputController;
+        this.qrTemplateController = qrTemplateController;
         this.barcodeNameInput = barcodeNameInput;
     }
 
@@ -60,6 +63,8 @@ public class BarcodeRestoreController {
                     barcodeId >= 0 ? barcodeId : null
             );
 
+            qrTemplateController.resetToTextTemplate();
+
             inputController.selectBarcodeFormat(format);
             inputController.setBarcodeContent(content);
 
@@ -86,9 +91,7 @@ public class BarcodeRestoreController {
         }
 
         try {
-            BarcodeFormat format = BarcodeFormat.valueOf(formatName);
-
-            return format;
+            return BarcodeFormat.valueOf(formatName);
         } catch (IllegalArgumentException exception) {
             return BarcodeFormat.QR_CODE;
         }

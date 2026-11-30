@@ -175,6 +175,7 @@ public class MainActivity extends AppCompatActivity {
         restoreController = new BarcodeRestoreController(
                 mainViewModel,
                 inputController,
+                qrTemplateController,
                 inputName
         );
 

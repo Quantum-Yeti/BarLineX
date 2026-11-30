@@ -366,14 +366,7 @@
         android:gravity="center"
         android:background="#121212" />
 
-    <!-- ADMOB BANNER -->
-    <FrameLayout
-        android:id="@+id/adContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="50dp"
-        android:gravity="center"
-        android:background="#121212" />
+
 
     <!-- BOTTOM NAVIGATION -->
     <com.google.android.material.bottomnavigation.BottomNavigationView

@@ -383,6 +383,14 @@ public class QrTemplateController {
                 : editText.getText().toString().trim();
     }
 
+    public void resetToTextTemplate() {
+        selectedTemplate = TYPE_TEXT;
+        savedTextContent = "";
+
+        templateDropdown.setText(TYPE_TEXT, false);
+        showTemplateFields(TYPE_TEXT);
+    }
+
     public String getSelectedTemplate() {
         return selectedTemplate;
     }

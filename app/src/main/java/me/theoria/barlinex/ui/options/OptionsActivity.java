@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.play.core.review.ReviewInfo;
@@ -40,6 +41,16 @@ public class OptionsActivity extends AppCompatActivity {
                 .setOnClickListener(v -> launchReview());
 
         reviewManager = ReviewManagerFactory.create(this);
+
+        MaterialButton githubButton = findViewById(R.id.buttonDeveloperGithub);
+
+        githubButton.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/Quantum-Yeti")
+            );
+            startActivity(intent);
+        });
     }
 
     private void setupAutoSaveSwitch() {
