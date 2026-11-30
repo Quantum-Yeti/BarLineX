@@ -23,12 +23,12 @@ import me.theoria.barlinex.ui.common.BottomNavigationHelper;
 import me.theoria.barlinex.ui.common.WindowsInsetHelper;
 import me.theoria.barlinex.ui.controller.BarcodeActionController;
 import me.theoria.barlinex.ui.main.MainActivity;
+import me.theoria.barlinex.ui.options.OptionsActivity;
 import me.theoria.barlinex.ui.preview.BarcodePreviewActivity;
 
 public class HistoryActivity extends AppCompatActivity {
 
     // Views
-
     private BarcodeHistoryAdapter adapter;
     private RecyclerView recyclerHistory;
     private View historyEmptyContainer;
@@ -40,11 +40,9 @@ public class HistoryActivity extends AppCompatActivity {
     private BottomNavigationView bottomNavigationView;
 
     // ViewModel
-
     private HistoryViewModel historyViewModel;
 
     // Lifecycle
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,6 +57,7 @@ public class HistoryActivity extends AppCompatActivity {
         initializeViewModel();
         setupRecyclerView();
         setupSearch();
+        setupSettingsNavigation();
         observeBarcodes();
         setupBottomNavigation();
     }
@@ -73,7 +72,6 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // Initialization
-
     private void initializeViews() {
 
         recyclerHistory = findViewById(R.id.recyclerHistory);
@@ -109,7 +107,6 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // Search
-
     private void setupSearch() {
 
         editHistorySearch.addTextChangedListener(new TextWatcher() {
@@ -146,7 +143,6 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // History
-
     private void observeBarcodes() {
 
         historyViewModel.getBarcodes().observe(this, barcodes -> {
@@ -195,7 +191,6 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // Preview
-
     private void openBarcode(BarcodeEntity barcode) {
 
         Intent intent = new Intent(
@@ -222,14 +217,12 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // Favorite
-
     private void toggleFavorite(BarcodeEntity barcode) {
 
         historyViewModel.toggleFavorite(barcode);
     }
 
     // Delete
-
     private void deleteBarcode(BarcodeEntity barcode) {
 
         historyViewModel.deleteBarcode(
@@ -248,7 +241,6 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // Edit Barcode
-
     private void editBarcode(BarcodeEntity barcode) {
 
         Intent result = new Intent();
@@ -293,7 +285,6 @@ public class HistoryActivity extends AppCompatActivity {
     }
 
     // Navigation
-
     private void setupBottomNavigation() {
 
         BottomNavigationHelper.setup(
@@ -323,6 +314,19 @@ public class HistoryActivity extends AppCompatActivity {
                     }
                 }
         );
+    }
+
+    private void setupSettingsNavigation() {
+
+        findViewById(R.id.buttonSettings).setOnClickListener(view -> {
+
+            Intent intent = new Intent(
+                    HistoryActivity.this,
+                    OptionsActivity.class
+            );
+
+            startActivity(intent);
+        });
     }
 
     private void navigateToMain(int selectedTab) {

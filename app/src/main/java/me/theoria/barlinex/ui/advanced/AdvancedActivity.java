@@ -2,9 +2,22 @@ package me.theoria.barlinex.ui.advanced;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 
@@ -17,7 +30,17 @@ import me.theoria.barlinex.ui.main.MainActivity;
 
 public class AdvancedActivity extends AppCompatActivity {
 
+    private static final String TAG = "BarLineXAds";
+
+    private static final String BANNER_AD_UNIT_ID =
+            "ca-app-pub-4546178742356403/2374064542";
+
+    private static final String INTERSTITIAL_AD_UNIT_ID =
+            "ca-app-pub-3940256099942544/1033173712";
+
     private BottomNavigationView bottomNavigation;
+    private InterstitialAd interstitialAd;
+    private FrameLayout adContainer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,15 +53,17 @@ public class AdvancedActivity extends AppCompatActivity {
 
         setupAdvancedOptionSelect();
         setupBottomNavigation();
+
+        loadInterstitialAd();
+        loadBannerAd();
     }
 
     private void initializeViews() {
-
         bottomNavigation = findViewById(R.id.bottomNavigation);
+        adContainer = findViewById(R.id.adContainer);
     }
 
     private void initializeWindowInsets() {
-
         WindowsInsetHelper.applySystemBarInsets(
                 findViewById(R.id.advancedRoot)
         );
@@ -50,13 +75,141 @@ public class AdvancedActivity extends AppCompatActivity {
                 findViewById(R.id.cardBarcodeDecoder);
 
         cardBarcodeDecoder.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    AdvancedActivity.this,
-                    DecodeActivity.class
-            );
-            startActivity(intent);
-        });
 
+            if (interstitialAd != null) {
+                showInterstitialAd();
+            } else {
+                openDecoder();
+            }
+        });
+    }
+
+    private void loadInterstitialAd() {
+
+        AdRequest adRequest = new AdRequest.Builder().build();
+
+        InterstitialAd.load(
+                this,
+                INTERSTITIAL_AD_UNIT_ID,
+                adRequest,
+                new InterstitialAdLoadCallback() {
+
+                    @Override
+                    public void onAdLoaded(
+                            @NonNull InterstitialAd ad) {
+
+                        Log.d(TAG, "Interstitial ad loaded.");
+
+                        interstitialAd = ad;
+                    }
+
+                    @Override
+                    public void onAdFailedToLoad(
+                            @NonNull LoadAdError error) {
+
+                        Log.e(TAG,
+                                "Interstitial failed to load: "
+                                        + error.getMessage());
+
+                        interstitialAd = null;
+                    }
+                }
+        );
+    }
+
+    private void loadBannerAd() {
+
+        adContainer.post(() -> {
+
+            int adWidthPixels = adContainer.getWidth();
+
+            if (adWidthPixels == 0) {
+                return;
+            }
+
+            float density = getResources()
+                    .getDisplayMetrics().density;
+
+            int adWidthDp = (int) (adWidthPixels / density);
+
+            AdView adView = new AdView(this);
+
+            adView.setAdUnitId(BANNER_AD_UNIT_ID);
+
+            adView.setAdSize(
+                    AdSize.getLargeAnchoredAdaptiveBannerAdSize(
+                            this,
+                            adWidthDp
+                    )
+            );
+
+            FrameLayout.LayoutParams params =
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            Gravity.CENTER
+                    );
+
+            adContainer.addView(adView, params);
+
+            AdRequest adRequest =
+                    new AdRequest.Builder().build();
+
+            adView.loadAd(adRequest);
+        });
+    }
+
+    private void showInterstitialAd() {
+
+        InterstitialAd ad = interstitialAd;
+
+        if (ad == null) {
+            openDecoder();
+            return;
+        }
+
+        // Prevent this ad from being shown more than once.
+        interstitialAd = null;
+
+        ad.setFullScreenContentCallback(
+                new FullScreenContentCallback() {
+
+                    @Override
+                    public void onAdDismissedFullScreenContent() {
+                        Log.d(TAG, "Interstitial dismissed.");
+
+                        openDecoder();
+                    }
+
+                    @Override
+                    public void onAdFailedToShowFullScreenContent(
+                            @NonNull AdError error) {
+
+                        Log.e(TAG,
+                                "Interstitial failed to show: "
+                                        + error.getMessage());
+
+                        openDecoder();
+                    }
+
+                    @Override
+                    public void onAdShowedFullScreenContent() {
+                        Log.d(TAG, "Interstitial displayed.");
+                    }
+                }
+        );
+
+        ad.show(this);
+    }
+
+    private void openDecoder() {
+
+        Intent intent = new Intent(
+                AdvancedActivity.this,
+                DecodeActivity.class
+        );
+
+        startActivity(intent);
     }
 
     private void setupBottomNavigation() {
@@ -68,7 +221,11 @@ public class AdvancedActivity extends AppCompatActivity {
 
                     @Override
                     public void onCreateSelected() {
-                        Intent intent = new Intent(AdvancedActivity.this, MainActivity.class);
+
+                        Intent intent = new Intent(
+                                AdvancedActivity.this,
+                                MainActivity.class
+                        );
 
                         intent.addFlags(
                                 Intent.FLAG_ACTIVITY_CLEAR_TOP |

@@ -97,7 +97,7 @@ public class BarcodePreviewController {
         mainViewModel.generateBarcode(
                 content,
                 format,
-                false
+                mainViewModel.isAutoSaveEnabled()
         );
     }
 
@@ -133,8 +133,12 @@ public class BarcodePreviewController {
     }
 
     private BarcodeFormat getSelectedFormat() {
+
         BarcodeFormat format = mainViewModel.getSelectedBarcodeFormat().getValue();
-        return format != null ? format : BarcodeFormat.QR_CODE;
+
+        return format != null
+                ? format
+                : mainViewModel.getOptionsDefaultBarcodeFormat();
     }
 
     // Display

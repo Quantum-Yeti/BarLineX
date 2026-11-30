@@ -18,8 +18,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.google.zxing.BarcodeFormat;
-
 import me.theoria.barlinex.data.local.BarcodeEntity;
 import me.theoria.barlinex.data.repository.BarcodeRepository;
 import me.theoria.barlinex.domain.barcode.BarcodeGenerationResult;
@@ -52,7 +50,7 @@ public class MainViewModel extends AndroidViewModel {
             new MutableLiveData<>("");
 
     private final MutableLiveData<BarcodeFormat> selectedBarcodeFormat =
-            new MutableLiveData<>(BarcodeFormat.QR_CODE);
+            new MutableLiveData<>();
 
     private final MutableLiveData<String> barcodeName =
             new MutableLiveData<>("");
@@ -73,6 +71,7 @@ public class MainViewModel extends AndroidViewModel {
     public MainViewModel(@NonNull Application application) {
         super(application);
         barcodeRepository = new BarcodeRepository(application);
+        selectedBarcodeFormat.setValue(getOptionsDefaultBarcodeFormat());
     }
 
     // LiveData
@@ -361,7 +360,6 @@ public class MainViewModel extends AndroidViewModel {
         }
 
         // Otherwise, create a new barcode record.
-
         BarcodeEntity entity = new BarcodeEntity(
                 content,
                 format.name(),
@@ -372,6 +370,12 @@ public class MainViewModel extends AndroidViewModel {
         entity.barcodeName = savedName;
 
         barcodeRepository.save(entity, callback);
+    }
+
+    public boolean isAutoSaveEnabled() {
+        return getApplication()
+                .getSharedPreferences("barlinex_settings", Application.MODE_PRIVATE)
+                .getBoolean("auto_save_generated_barcodes", false);
     }
 
     public void setEditingBarcodeId(Integer id) {
@@ -386,8 +390,20 @@ public class MainViewModel extends AndroidViewModel {
         return editingBarcodeId != null;
     }
 
-    // Status
+    public BarcodeFormat getOptionsDefaultBarcodeFormat() {
 
+        String format = getApplication()
+                .getSharedPreferences("barlinex_settings", Application.MODE_PRIVATE)
+                .getString("default_barcode_format", "QR Code");
+
+        if ("Code 128".equals(format)) {
+            return BarcodeFormat.CODE_128;
+        }
+
+        return BarcodeFormat.QR_CODE;
+    }
+
+    // Status
     public void clearBarcodeStatus() {
         barcodeStatus.setValue("");
     }

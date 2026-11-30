@@ -9,6 +9,13 @@
     android:background="#121212"
     android:orientation="vertical">
 
+    <!-- SHARED APP HEADER -->
+    <include
+        android:id="@+id/advancedAppHeader"
+        layout="@layout/layout_app_header"
+        android:layout_width="match_parent"
+        android:layout_height="68dp" />
+
     <!-- MAIN CONTENT -->
     <ScrollView
         android:layout_width="match_parent"
@@ -26,55 +33,6 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="20dp"
             android:paddingBottom="24dp">
-
-            <!-- HEADER -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layout_marginBottom="32dp">
-
-                <FrameLayout
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tool_icon">
-
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@string/app_name"
-                        android:src="@drawable/ic_yeti" />
-
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Advanced Tools"
-                        android:textColor="#F5F5F5"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="More ways to work with barcodes"
-                        android:textColor="#A1A1AA"
-                        android:textSize="13sp" />
-
-                </LinearLayout>
-
-            </LinearLayout>
 
             <!-- SECTION HEADER -->
             <LinearLayout
@@ -349,7 +307,8 @@
                             android:layout_height="24dp"
                             android:layout_gravity="center"
                             android:contentDescription="Image decoder"
-                            app:tint="#91A8FF" />
+                            app:tint="#91A8FF"
+                            android:src="@drawable/ic_image"/>
 
                     </FrameLayout>
 
@@ -397,6 +356,24 @@
         </LinearLayout>
 
     </ScrollView>
+
+    <!-- ADMOB BANNER -->
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="50dp"
+        android:gravity="center"
+        android:background="#121212" />
+
+    <!-- ADMOB BANNER -->
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="50dp"
+        android:gravity="center"
+        android:background="#121212" />
 
     <!-- BOTTOM NAVIGATION -->
     <com.google.android.material.bottomnavigation.BottomNavigationView

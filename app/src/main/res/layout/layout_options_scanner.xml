@@ -69,7 +69,7 @@
                     android:id="@+id/switchScanSound"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"
+                    android:checked="false"
                     android:showText="false" />
 
             </LinearLayout>
@@ -114,7 +114,7 @@
                     android:id="@+id/switchScanVibration"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"
+                    android:checked="false"
                     android:showText="false" />
 
             </LinearLayout>
@@ -124,47 +124,7 @@
                 android:layout_height="1dp"
                 android:background="#303034" />
 
-            <!-- Continuous Scanning -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="76dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Continuous scanning"
-                        android:textColor="#F2F2F5"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Keep scanning after detecting a barcode"
-                        android:textColor="#A1A1AA"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchContinuousScan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="false"
-                    android:showText="false" />
-
             </LinearLayout>
-
-        </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
 

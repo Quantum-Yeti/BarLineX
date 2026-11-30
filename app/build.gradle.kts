@@ -13,8 +13,8 @@ android {
         applicationId = "me.theoria.barlinex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "2.7"
+        versionCode = 18
+        versionName = "2.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -72,4 +72,10 @@ dependencies {
     // Instrumentation Testing
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
+    // Reviews
+    implementation (libs.review)
+
+    // Google AdMob
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
 }

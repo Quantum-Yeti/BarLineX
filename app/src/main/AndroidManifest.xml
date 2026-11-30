@@ -9,7 +9,11 @@
         android:name="android.hardware.camera.any"
         android:required="false" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
+        android:name=".domain.ads.BarLineXApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -34,7 +38,7 @@
         <!-- Google AdMob -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="YOUR_ADMOB_APP_ID" />
+            android:value="ca-app-pub-4546178742356403~6233031462" />
 
         <activity
             android:name=".ui.main.MainActivity"
@@ -49,7 +53,7 @@
         </activity>
 
         <activity
-            android:name=".ui.options.SettingsActivity"
+            android:name=".ui.options.OptionsActivity"
             android:exported="false" />
 
         <activity

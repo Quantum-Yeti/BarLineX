@@ -31,7 +31,7 @@ import me.theoria.barlinex.ui.controller.BarcodePreviewController;
 import me.theoria.barlinex.ui.controller.BarcodeRestoreController;
 import me.theoria.barlinex.ui.controller.QrTemplateController;
 import me.theoria.barlinex.ui.history.HistoryActivity;
-import me.theoria.barlinex.ui.options.SettingsActivity;
+import me.theoria.barlinex.ui.options.OptionsActivity;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -364,7 +364,7 @@ public class MainActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     MainActivity.this,
-                    SettingsActivity.class
+                    OptionsActivity.class
             );
 
             startActivity(intent);

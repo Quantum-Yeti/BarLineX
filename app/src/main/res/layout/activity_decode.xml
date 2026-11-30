@@ -84,30 +84,16 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingBottom="20dp"
-        app:layout_constraintBottom_toTopOf="@id/decodeBottomNavigation">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonGallery"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Choose from Gallery"
-            android:textAllCaps="false"
-            android:textColor="#F5F5F5"
-            app:icon="@drawable/ic_history"
-            app:iconTint="#91A8FF"
-            app:backgroundTint="#1C1C1E"
-            app:cornerRadius="14dp" />
+        app:layout_constraintBottom_toTopOf="@id/decodeBottomDock">
 
     </LinearLayout>
 
-    <!-- Bottom Navigation -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/decodeBottomNavigation"
+    <!-- Shared Bottom Navigation -->
+    <include
+        android:id="@+id/decodeBottomDock"
+        layout="@layout/layout_bottom_dock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#1C1C1E"
-        app:menu="@menu/menu_bottom_navigation"
-        app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

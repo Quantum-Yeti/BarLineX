@@ -132,7 +132,6 @@ public class DecodeActivity extends AppCompatActivity {
                 decodeController
         );
 
-        setupGalleryButton();
         setupResultActions();
         checkCameraPermission();
     }
@@ -144,7 +143,7 @@ public class DecodeActivity extends AppCompatActivity {
         textDecodeStatus = findViewById(R.id.textDecodeStatus);
         decodeResultPanel = findViewById(R.id.decodeResultPanel);
         scannerOverlay = findViewById(R.id.scannerOverlay);
-        bottomNavigation = findViewById(R.id.decodeBottomNavigation);
+        bottomNavigation = findViewById(R.id.bottomNavigation);
 
         initializeBarcodeInformationViews();
         initializeAnalysisViews();
@@ -511,15 +510,7 @@ public class DecodeActivity extends AppCompatActivity {
         decodeController.startCamera();
     }
 
-    // Gallery
-    private void setupGalleryButton() {
-        findViewById(R.id.buttonGallery).setOnClickListener(view ->
-                showToast(
-                        "Gallery decoding is coming next.",
-                        Toast.LENGTH_SHORT
-                )
-        );
-    }
+
 
     // Result actions
     private void setupResultActions() {

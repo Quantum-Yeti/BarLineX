@@ -14,7 +14,7 @@
 
     <!-- Settings Header -->
     <include
-        layout="@layout/layout_settings_header" />
+        layout="@layout/layout_options_header" />
 
     <!-- Settings Content -->
     <ScrollView
@@ -36,15 +36,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <include layout="@layout/layout_settings_general" />
+            <include layout="@layout/layout_options_general" />
 
-            <include layout="@layout/layout_settings_scanner" />
+            <include layout="@layout/layout_options_scanner" />
 
-            <include layout="@layout/layout_settings_storage" />
+            <include layout="@layout/layout_options_storage" />
 
-            <include layout="@layout/layout_settings_feedback" />
+            <include layout="@layout/layout_options_feedback" />
 
-            <include layout="@layout/layout_settings_about" />
+            <include layout="@layout/layout_options_about" />
 
         </LinearLayout>
 
