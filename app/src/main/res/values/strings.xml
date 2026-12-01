@@ -48,4 +48,5 @@
     <string name="quick_generator">Quick Generator</string>
     <string name="ellipses">...</string>
     <string name="barcode_selection">Barcode Selection</string>
+    <string name="app_version">App Version</string>
 </resources>

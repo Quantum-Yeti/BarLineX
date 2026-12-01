@@ -107,7 +107,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="App version"
+                    android:text="@string/app_version"
                     android:textColor="#A1A1AA"
                     android:textSize="13sp" />
 
@@ -120,7 +120,7 @@
                     android:paddingEnd="10dp"
                     android:paddingTop="5dp"
                     android:paddingBottom="5dp"
-                    android:text="0.0"
+                    android:text=""
                     android:textColor="#A9BDFF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -172,7 +172,7 @@
                     android:id="@+id/buttonDeveloperGithub"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:minWidth="0dp"
                     android:text="GitHub  ↗"
                     android:textColor="#A9BDFF"

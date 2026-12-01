@@ -34,10 +34,10 @@ public class AdvancedActivity extends AppCompatActivity {
     private static final String TAG = "BarLineXAds";
 
     private static final String BANNER_AD_UNIT_ID =
-            "ca-app-pub-4546178742356403/2374064542";
+            "ca-app-pub-4546178742356403/1763548237";
 
     private static final String INTERSTITIAL_AD_UNIT_ID =
-            "ca-app-pub-3940256099942544/1033173712";
+            "ca-app-pub-4546178742356403/7207446604";
 
     private BottomNavigationView bottomNavigation;
     private InterstitialAd interstitialAd;

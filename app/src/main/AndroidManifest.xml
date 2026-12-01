@@ -38,7 +38,7 @@
         <!-- Google AdMob -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-4546178742356403~6233031462" />
+            android:value="ca-app-pub-4546178742356403~8719838827" />
 
         <activity
             android:name=".ui.main.MainActivity"

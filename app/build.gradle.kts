@@ -13,8 +13,8 @@ android {
         applicationId = "me.theoria.barlinex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 19
-        versionName = "2.9"
+        versionCode = 20
+        versionName = "3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
