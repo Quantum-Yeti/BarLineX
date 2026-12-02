@@ -92,4 +92,4 @@ If you have questions or concerns about this Privacy Policy, you can contact the
 **Application:** BarLineX  
 **GitHub:** https://github.com/Quantum-Yeti
 
-**Email:** [INSERT YOUR DEVELOPER CONTACT EMAIL]
+**Email:** quantumyetii@outlook.com
