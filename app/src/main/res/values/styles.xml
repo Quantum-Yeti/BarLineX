@@ -134,4 +134,20 @@
         <item name="cornerRadius">12dp</item>
     </style>
 
+    <!-- More Popup Style -->
+    <style name="MorePopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_more_popup</item>
+        <item name="android:elevation">8dp</item>
+    </style>
+
+    <style name="ThemeOverlay.BarLineX.PopupMenu" parent="ThemeOverlay.Material3">
+        <item name="popupMenuStyle">@style/Widget.BarLineX.PopupMenu</item>
+    </style>
+
+    <style name="Widget.BarLineX.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_more_popup</item>
+        <item name="android:elevation">8dp</item>
+        <item name="android:textColor">#F2F2F5</item>
+    </style>
+
 </resources>

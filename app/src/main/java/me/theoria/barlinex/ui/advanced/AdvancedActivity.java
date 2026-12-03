@@ -73,18 +73,10 @@ public class AdvancedActivity extends AppCompatActivity {
     }
 
     private void setupAdvancedOptionSelect() {
-
         MaterialCardView cardBarcodeDecoder =
                 findViewById(R.id.cardBarcodeDecoder);
 
-        cardBarcodeDecoder.setOnClickListener(v -> {
-
-            if (interstitialAd != null) {
-                showInterstitialAd();
-            } else {
-                openDecoder();
-            }
-        });
+        cardBarcodeDecoder.setOnClickListener(v -> openDecoder());
     }
 
     private void setupSettingsNavigation() {
@@ -101,7 +93,6 @@ public class AdvancedActivity extends AppCompatActivity {
     }
 
     private void loadInterstitialAd() {
-
         AdRequest adRequest = new AdRequest.Builder().build();
 
         InterstitialAd.load(
@@ -111,22 +102,18 @@ public class AdvancedActivity extends AppCompatActivity {
                 new InterstitialAdLoadCallback() {
 
                     @Override
-                    public void onAdLoaded(
-                            @NonNull InterstitialAd ad) {
-
-                        Log.d(TAG, "Interstitial ad loaded.");
+                    public void onAdLoaded(@NonNull InterstitialAd ad) {
+                        Log.d(TAG, "Interstitial loaded.");
 
                         interstitialAd = ad;
+
+                        // Display automatically when AdvancedActivity opens.
+                        showInterstitialAd();
                     }
 
                     @Override
-                    public void onAdFailedToLoad(
-                            @NonNull LoadAdError error) {
-
-                        Log.e(TAG,
-                                "Interstitial failed to load: "
-                                        + error.getMessage());
-
+                    public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                        Log.e(TAG, "Interstitial failed: " + error.getMessage());
                         interstitialAd = null;
                     }
                 }
@@ -176,41 +163,31 @@ public class AdvancedActivity extends AppCompatActivity {
     }
 
     private void showInterstitialAd() {
-
-        InterstitialAd ad = interstitialAd;
-
-        if (ad == null) {
-            openDecoder();
+        if (interstitialAd == null || isFinishing() || isDestroyed()) {
             return;
         }
 
-        // Prevent this ad from being shown more than once.
+        InterstitialAd ad = interstitialAd;
         interstitialAd = null;
 
         ad.setFullScreenContentCallback(
                 new FullScreenContentCallback() {
 
                     @Override
+                    public void onAdShowedFullScreenContent() {
+                        Log.d(TAG, "Interstitial displayed.");
+                    }
+
+                    @Override
                     public void onAdDismissedFullScreenContent() {
                         Log.d(TAG, "Interstitial dismissed.");
-
-                        openDecoder();
                     }
 
                     @Override
                     public void onAdFailedToShowFullScreenContent(
                             @NonNull AdError error) {
-
-                        Log.e(TAG,
-                                "Interstitial failed to show: "
-                                        + error.getMessage());
-
-                        openDecoder();
-                    }
-
-                    @Override
-                    public void onAdShowedFullScreenContent() {
-                        Log.d(TAG, "Interstitial displayed.");
+                        Log.e(TAG, "Interstitial display failed: "
+                                + error.getMessage());
                     }
                 }
         );

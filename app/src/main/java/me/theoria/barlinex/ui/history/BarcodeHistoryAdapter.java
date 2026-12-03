@@ -1,15 +1,21 @@
 package me.theoria.barlinex.ui.history;
 
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.appcompat.view.ContextThemeWrapper;
+
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
+import androidx.appcompat.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -201,46 +207,68 @@ public class BarcodeHistoryAdapter
     }
 
     // More Options Menu
-    private void showBarcodeMenu(
-            View anchor,
-            BarcodeEntity barcode
-    ) {
+    // More Options Menu
+    private void showBarcodeMenu(View anchor, BarcodeEntity barcode) {
+
         PopupMenu popupMenu = new PopupMenu(
-                anchor.getContext(),
+                new ContextThemeWrapper(
+                        anchor.getContext(),
+                        R.style.ThemeOverlay_BarLineX_PopupMenu
+                ),
                 anchor
         );
 
-        popupMenu.getMenu().add(
-                0,
-                1,
-                0,
-                "Rename"
-        );
+        // Rename
+        popupMenu.getMenu()
+                .add(0, 1, 0, "Rename")
+                .setIcon(R.drawable.ic_edit)
+                .setIconTintList(
+                        ColorStateList.valueOf(Color.parseColor("#A9BDFF"))
+                );
 
-        popupMenu.getMenu().add(
-                0,
-                2,
-                1,
-                "Delete"
-        );
+        // Delete
+        popupMenu.getMenu()
+                .add(0, 2, 1, "Delete")
+                .setIcon(R.drawable.ic_delete)
+                .setIconTintList(
+                        ColorStateList.valueOf(Color.parseColor("#FF8A8A"))
+                );
+
+        popupMenu.setForceShowIcon(true);
+
+        for (int i = 0; i < popupMenu.getMenu().size(); i++) {
+            MenuItem item = popupMenu.getMenu().getItem(i);
+
+            SpannableString title = new SpannableString(item.getTitle());
+            title.setSpan(
+                    new ForegroundColorSpan(Color.parseColor("#F2F2F5")),
+                    0,
+                    title.length(),
+                    0
+            );
+
+            item.setTitle(title);
+        }
 
         popupMenu.setOnMenuItemClickListener(item -> {
 
-            if (item.getItemId() == 1) {
-                if (editListener != null) {
-                    editListener.onRename(barcode);
-                }
-                return true;
-            }
+            switch (item.getItemId()) {
 
-            if (item.getItemId() == 2) {
-                if (deleteListener != null) {
-                    deleteListener.onDelete(barcode);
-                }
-                return true;
-            }
+                case 1:
+                    if (editListener != null) {
+                        editListener.onRename(barcode);
+                    }
+                    return true;
 
-            return false;
+                case 2:
+                    if (deleteListener != null) {
+                        deleteListener.onDelete(barcode);
+                    }
+                    return true;
+
+                default:
+                    return false;
+            }
         });
 
         popupMenu.show();
