@@ -1,21 +1,36 @@
 package me.theoria.barlinex.ui.history;
 
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
+
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import me.theoria.barlinex.R;
 import me.theoria.barlinex.data.local.BarcodeEntity;
@@ -31,6 +46,21 @@ public class BarcodeHistoryAdapter
     private final OnFavoriteClickListener favoriteListener;
     private final OnBarcodeEditListener editListener;
 
+    // Background barcode generation
+    private static final ExecutorService barcodeExecutor =
+            Executors.newFixedThreadPool(2);
+
+    private static final Handler mainHandler =
+            new Handler(Looper.getMainLooper());
+
+    // Date formatting
+    private final DateFormat dateFormat =
+            DateFormat.getDateTimeInstance(
+                    DateFormat.MEDIUM,
+                    DateFormat.SHORT
+            );
+
+    // Listeners
     public interface OnBarcodeClickListener {
         void onClick(BarcodeEntity barcode);
     }
@@ -47,6 +77,7 @@ public class BarcodeHistoryAdapter
         void onRename(BarcodeEntity barcode);
     }
 
+    // Constructor
     public BarcodeHistoryAdapter(
             OnBarcodeClickListener clickListener,
             OnBarcodeDeleteListener deleteListener,
@@ -59,85 +90,305 @@ public class BarcodeHistoryAdapter
         this.editListener = editListener;
     }
 
+    // Create ViewHolder
     @NonNull
     @Override
     public BarcodeViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent, int viewType) {
-
+            @NonNull ViewGroup parent,
+            int viewType
+    ) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_saved_barcode, parent, false);
+                .inflate(
+                        R.layout.item_saved_barcode,
+                        parent,
+                        false
+                );
 
         return new BarcodeViewHolder(view);
     }
 
+    // Bind ViewHolder
     @Override
     public void onBindViewHolder(
-            @NonNull BarcodeViewHolder holder, int position) {
-
+            @NonNull BarcodeViewHolder holder,
+            int position
+    ) {
         BarcodeEntity barcode = filteredBarcodes.get(position);
 
-        String barcodeName = barcode.barcodeName == null
-                ? ""
-                : barcode.barcodeName.trim();
+        // NAME
+        if (barcode.barcodeName != null
+                && !barcode.barcodeName.trim().isEmpty()) {
 
-        holder.textName.setText(barcodeName);
-        holder.textName.setVisibility(
-                barcodeName.isEmpty() ? View.GONE : View.VISIBLE
+            holder.textBarcodeName.setText(barcode.barcodeName);
+            holder.textBarcodeName.setVisibility(View.VISIBLE);
+
+        } else {
+            holder.textBarcodeName.setVisibility(View.GONE);
+        }
+
+        // CONTENT
+        holder.textBarcodeContent.setText(
+                barcode.barcodeContent != null
+                        ? barcode.barcodeContent
+                        : ""
         );
 
-        holder.textContent.setText(barcode.barcodeContent);
-        holder.textFormat.setText(barcode.barcodeFormat);
+        // FORMAT
+        holder.textBarcodeFormat.setText(
+                barcode.barcodeFormat != null
+                        ? barcode.barcodeFormat
+                        .replace("_", " ")
+                        .toUpperCase(Locale.getDefault())
+                        : "UNKNOWN"
+        );
 
-        String date = DateFormat.getDateTimeInstance(
-                DateFormat.MEDIUM,
-                DateFormat.SHORT
-        ).format(new Date(barcode.barcodeCreatedAt));
+        // DATE
+        holder.textBarcodeDate.setText(
+                dateFormat.format(new Date(barcode.barcodeCreatedAt))
+        );
 
-        holder.textDate.setText(date);
-
-        holder.buttonFavorite.setImageResource(
+        // FAVORITE
+        holder.buttonFavoriteBarcode.setImageResource(
                 barcode.isFavorite
                         ? R.drawable.ic_favorite_red_filled
                         : R.drawable.ic_favorite
         );
 
-        holder.buttonFavorite.setContentDescription(
+        holder.buttonFavoriteBarcode.setContentDescription(
                 barcode.isFavorite
                         ? "Remove from favorites"
                         : "Add to favorites"
         );
 
+        // BARCODE PREVIEW
+        generateBarcodePreview(
+                holder.imageBarcodePreview,
+                barcode
+        );
+
+        // OPEN BARCODE
         holder.itemView.setOnClickListener(v -> {
             if (clickListener != null) {
                 clickListener.onClick(barcode);
             }
         });
 
-        holder.buttonDelete.setOnClickListener(v -> {
-            if (deleteListener != null) {
-                deleteListener.onDelete(barcode);
-            }
-        });
-
-        holder.buttonFavorite.setOnClickListener(v -> {
+        // FAVORITE
+        holder.buttonFavoriteBarcode.setOnClickListener(v -> {
             if (favoriteListener != null) {
                 favoriteListener.onFavoriteClick(barcode);
             }
         });
 
-        holder.buttonEdit.setOnClickListener(v -> {
+        // RENAME
+        holder.buttonRenameBarcode.setOnClickListener(v -> {
             if (editListener != null) {
                 editListener.onRename(barcode);
             }
         });
+
+        // DELETE
+        holder.buttonDeleteBarcode.setOnClickListener(v -> {
+            if (deleteListener != null) {
+                deleteListener.onDelete(barcode);
+            }
+        });
+
+        // MORE OPTIONS
+        holder.buttonMoreBarcode.setOnClickListener(v ->
+                showBarcodeMenu(holder.buttonMoreBarcode, barcode)
+        );
     }
+
+    // More Options Menu
+    private void showBarcodeMenu(
+            View anchor,
+            BarcodeEntity barcode
+    ) {
+        PopupMenu popupMenu = new PopupMenu(
+                anchor.getContext(),
+                anchor
+        );
+
+        popupMenu.getMenu().add(
+                0,
+                1,
+                0,
+                "Rename"
+        );
+
+        popupMenu.getMenu().add(
+                0,
+                2,
+                1,
+                "Delete"
+        );
+
+        popupMenu.setOnMenuItemClickListener(item -> {
+
+            if (item.getItemId() == 1) {
+                if (editListener != null) {
+                    editListener.onRename(barcode);
+                }
+                return true;
+            }
+
+            if (item.getItemId() == 2) {
+                if (deleteListener != null) {
+                    deleteListener.onDelete(barcode);
+                }
+                return true;
+            }
+
+            return false;
+        });
+
+        popupMenu.show();
+    }
+
+    // Generate Barcode Preview
+    private void generateBarcodePreview(
+            ImageView imageView,
+            BarcodeEntity barcode
+    ) {
+        // Set fallback while generating
+        imageView.setImageTintList(null);
+        imageView.clearColorFilter();
+        imageView.setImageResource(R.drawable.ic_qr_code);
+
+        imageView.setTag(barcode.id);
+
+        if (barcode.barcodeContent == null
+                || barcode.barcodeContent.trim().isEmpty()
+                || barcode.barcodeFormat == null) {
+            return;
+        }
+
+        final String content = barcode.barcodeContent;
+        final String formatName = barcode.barcodeFormat;
+        final int barcodeId = barcode.id;
+
+        barcodeExecutor.execute(() -> {
+
+            Bitmap bitmap = createBarcodeBitmap(
+                    content,
+                    formatName
+            );
+
+            if (bitmap == null) {
+                return;
+            }
+
+            mainHandler.post(() -> {
+
+                Object currentTag = imageView.getTag();
+
+                // Prevent an old preview from appearing
+                // inside a recycled RecyclerView item.
+                if (currentTag instanceof Integer
+                        && (Integer) currentTag == barcodeId) {
+
+                    imageView.clearColorFilter();
+                    imageView.setImageTintList(null);
+                    imageView.setImageBitmap(bitmap);
+                }
+            });
+        });
+    }
+
+    private Bitmap createBarcodeBitmap(
+            String content,
+            String formatName
+    ) {
+        try {
+            BarcodeFormat format = parseBarcodeFormat(formatName);
+
+            if (format == null) {
+                return null;
+            }
+
+            boolean isQrCode = format == BarcodeFormat.QR_CODE;
+
+            int width = isQrCode ? 240 : 420;
+            int height = isQrCode ? 240 : 120;
+
+            Map<EncodeHintType, Object> hints =
+                    new EnumMap<>(EncodeHintType.class);
+
+            hints.put(EncodeHintType.MARGIN, 1);
+
+            BitMatrix matrix = new MultiFormatWriter().encode(
+                    content,
+                    format,
+                    width,
+                    height,
+                    hints
+            );
+
+            int matrixWidth = matrix.getWidth();
+            int matrixHeight = matrix.getHeight();
+
+            int[] pixels = new int[matrixWidth * matrixHeight];
+
+            for (int y = 0; y < matrixHeight; y++) {
+                for (int x = 0; x < matrixWidth; x++) {
+
+                    pixels[y * matrixWidth + x] =
+                            matrix.get(x, y)
+                                    ? Color.BLACK
+                                    : Color.WHITE;
+                }
+            }
+
+            Bitmap bitmap = Bitmap.createBitmap(
+                    matrixWidth,
+                    matrixHeight,
+                    Bitmap.Config.ARGB_8888
+            );
+
+            bitmap.setPixels(
+                    pixels,
+                    0,
+                    matrixWidth,
+                    0,
+                    0,
+                    matrixWidth,
+                    matrixHeight
+            );
+
+            return bitmap;
+
+        } catch (Exception exception) {
+            return null;
+        }
+    }
+
+    private BarcodeFormat parseBarcodeFormat(String formatName) {
+
+        String normalized = formatName
+                .trim()
+                .toUpperCase(Locale.US)
+                .replace(" ", "_")
+                .replace("-", "_");
+
+        try {
+            return BarcodeFormat.valueOf(normalized);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
+    // ITEM COUNT
 
     @Override
     public int getItemCount() {
         return filteredBarcodes.size();
     }
 
+    // UPDATE DATA
+
     public void setBarcodes(List<BarcodeEntity> newBarcodes) {
+
         barcodes.clear();
 
         if (newBarcodes != null) {
@@ -147,29 +398,30 @@ public class BarcodeHistoryAdapter
         filter("");
     }
 
+    // SEARCH FILTER
+
     public void filter(String query) {
+
+        List<BarcodeEntity> newFilteredList = new ArrayList<>();
+
         String searchQuery = query == null
                 ? ""
-                : query.trim().toLowerCase(Locale.ROOT);
-
-        List<BarcodeEntity> updatedList = new ArrayList<>();
+                : query.trim().toLowerCase(Locale.getDefault());
 
         for (BarcodeEntity barcode : barcodes) {
 
-            String name = barcode.barcodeName == null ? "" : barcode.barcodeName;
-            String content = barcode.barcodeContent == null ? "" : barcode.barcodeContent;
-            String format = barcode.barcodeFormat == null ? "" : barcode.barcodeFormat;
+            if (searchQuery.isEmpty()
+                    || contains(barcode.barcodeName, searchQuery)
+                    || contains(barcode.barcodeContent, searchQuery)
+                    || contains(barcode.barcodeFormat, searchQuery)) {
 
-            if (name.toLowerCase(Locale.ROOT).contains(searchQuery)
-                    || content.toLowerCase(Locale.ROOT).contains(searchQuery)
-                    || format.toLowerCase(Locale.ROOT).contains(searchQuery)) {
-
-                updatedList.add(barcode);
+                newFilteredList.add(barcode);
             }
         }
 
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(
                 new DiffUtil.Callback() {
+
                     @Override
                     public int getOldListSize() {
                         return filteredBarcodes.size();
@@ -177,59 +429,105 @@ public class BarcodeHistoryAdapter
 
                     @Override
                     public int getNewListSize() {
-                        return updatedList.size();
+                        return newFilteredList.size();
                     }
 
                     @Override
                     public boolean areItemsTheSame(
-                            int oldPosition, int newPosition) {
-
+                            int oldPosition,
+                            int newPosition
+                    ) {
                         return filteredBarcodes.get(oldPosition).id
-                                == updatedList.get(newPosition).id;
+                                == newFilteredList.get(newPosition).id;
                     }
 
                     @Override
                     public boolean areContentsTheSame(
-                            int oldPosition, int newPosition) {
+                            int oldPosition,
+                            int newPosition
+                    ) {
+                        BarcodeEntity oldItem =
+                                filteredBarcodes.get(oldPosition);
 
-                        BarcodeEntity oldItem = filteredBarcodes.get(oldPosition);
-                        BarcodeEntity newItem = updatedList.get(newPosition);
+                        BarcodeEntity newItem =
+                                newFilteredList.get(newPosition);
 
                         return oldItem.isFavorite == newItem.isFavorite
-                                && Objects.equals(oldItem.barcodeName, newItem.barcodeName)
-                                && Objects.equals(oldItem.barcodeContent, newItem.barcodeContent)
-                                && Objects.equals(oldItem.barcodeFormat, newItem.barcodeFormat)
-                                && oldItem.barcodeCreatedAt == newItem.barcodeCreatedAt;
+                                && Objects.equals(
+                                oldItem.barcodeName,
+                                newItem.barcodeName
+                        )
+                                && Objects.equals(
+                                oldItem.barcodeContent,
+                                newItem.barcodeContent
+                        )
+                                && Objects.equals(
+                                oldItem.barcodeFormat,
+                                newItem.barcodeFormat
+                        )
+                                && oldItem.barcodeCreatedAt
+                                == newItem.barcodeCreatedAt;
                     }
                 }
         );
 
         filteredBarcodes.clear();
-        filteredBarcodes.addAll(updatedList);
+        filteredBarcodes.addAll(newFilteredList);
 
         diffResult.dispatchUpdatesTo(this);
     }
 
+    private boolean contains(String value, String query) {
+        return value != null
+                && value.toLowerCase(Locale.getDefault())
+                .contains(query);
+    }
+
+    // VIEW HOLDER
+
     static class BarcodeViewHolder extends RecyclerView.ViewHolder {
 
-        TextView textName;
-        TextView textContent;
-        TextView textFormat;
-        TextView textDate;
-        ImageButton buttonDelete;
-        ImageButton buttonFavorite;
-        ImageButton buttonEdit;
+        TextView textBarcodeName;
+        TextView textBarcodeContent;
+        TextView textBarcodeFormat;
+        TextView textBarcodeDate;
+
+        ImageView imageBarcodePreview;
+
+        ImageButton buttonFavoriteBarcode;
+        ImageButton buttonMoreBarcode;
+        ImageButton buttonRenameBarcode;
+        ImageButton buttonDeleteBarcode;
 
         BarcodeViewHolder(@NonNull View itemView) {
             super(itemView);
 
-            textName = itemView.findViewById(R.id.textBarcodeName);
-            textContent = itemView.findViewById(R.id.textBarcodeContent);
-            textFormat = itemView.findViewById(R.id.textBarcodeFormat);
-            textDate = itemView.findViewById(R.id.textBarcodeDate);
-            buttonDelete = itemView.findViewById(R.id.buttonDeleteBarcode);
-            buttonFavorite = itemView.findViewById(R.id.buttonFavoriteBarcode);
-            buttonEdit = itemView.findViewById(R.id.buttonRenameBarcode);
+            textBarcodeName =
+                    itemView.findViewById(R.id.textBarcodeName);
+
+            textBarcodeContent =
+                    itemView.findViewById(R.id.textBarcodeContent);
+
+            textBarcodeFormat =
+                    itemView.findViewById(R.id.textBarcodeFormat);
+
+            textBarcodeDate =
+                    itemView.findViewById(R.id.textBarcodeDate);
+
+            imageBarcodePreview =
+                    itemView.findViewById(R.id.imageBarcodePreview);
+
+            buttonFavoriteBarcode =
+                    itemView.findViewById(R.id.buttonFavoriteBarcode);
+
+            buttonMoreBarcode =
+                    itemView.findViewById(R.id.buttonMoreBarcode);
+
+            buttonRenameBarcode =
+                    itemView.findViewById(R.id.buttonRenameBarcode);
+
+            buttonDeleteBarcode =
+                    itemView.findViewById(R.id.buttonDeleteBarcode);
         }
     }
 }

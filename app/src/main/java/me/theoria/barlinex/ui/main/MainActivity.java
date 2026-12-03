@@ -293,6 +293,13 @@ public class MainActivity extends AppCompatActivity {
                     if (data.hasExtra(
                             BarcodeActionController.EXTRA_BARCODE_CONTENT
                     )) {
+
+                        // Focus on the barcode name field after restoring data.
+                        inputName.post(() -> {
+                            inputName.requestFocus();
+                            inputName.setSelection(inputName.getText().length());
+                        });
+
                         loadSavedBarcode(data);
                     }
 

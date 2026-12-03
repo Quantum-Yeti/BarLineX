@@ -4,207 +4,179 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="13dp"
+    android:layout_marginBottom="10dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="#1E1E22"
-    app:cardCornerRadius="20dp"
+    app:cardBackgroundColor="#202024"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:rippleColor="#252B40"
-    app:strokeColor="#34343B"
-    app:strokeWidth="0dp">
+    app:rippleColor="#292D40"
+    app:strokeColor="#303038"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="13dp">
 
-        <!-- ITEM HEADER -->
+        <!-- BARCODE PREVIEW -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="11dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E8E8EC"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:id="@+id/imageBarcodePreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:contentDescription="Barcode preview"
+                android:padding="5dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_qr_code" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- BARCODE INFORMATION -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginStart="13dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <FrameLayout
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="#292D40">
-
-                <ImageView
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_qr_code"
-                    app:tint="#A9BDFF" />
-
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
+            <!-- NAME -->
+            <TextView
+                android:id="@+id/textBarcodeName"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="13dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#F5F5F7"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- CONTENT -->
+            <TextView
+                android:id="@+id/textBarcodeContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="#B8B8C1"
+                android:textSize="12sp"
+                android:lineSpacingExtra="2dp" />
+
+            <!-- FORMAT -->
+            <TextView
+                android:id="@+id/textBarcodeFormat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/bg_format_badge"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="4dp"
+                android:letterSpacing="0.06"
+                android:text="QR CODE"
+                android:textColor="#A9BDFF"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <!-- DATE -->
+            <TextView
+                android:id="@+id/textBarcodeDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#85858F"
+                android:textSize="10sp" />
+
+            <!-- VIEW DETAILS -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/textBarcodeName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="#F5F5F5"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/textBarcodeContent"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:text="Example barcode content"
-                    android:textColor="#D2D2D8"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="3dp" />
-
-                <TextView
-                    android:id="@+id/textBarcodeFormat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/bg_format_badge"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:text="QR CODE"
+                    android:text="VIEW DETAILS"
                     android:textColor="#A9BDFF"
                     android:textSize="10sp"
-                    android:letterSpacing="0.07"
+                    android:letterSpacing="0.04"
                     android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginStart="4dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_enlarge"
+                    app:tint="#A9BDFF" />
 
             </LinearLayout>
 
+        </LinearLayout>
+
+        <!-- RIGHT-SIDE ACTIONS -->
+        <LinearLayout
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <!-- FAVORITE -->
             <ImageButton
                 android:id="@+id/buttonFavoriteBarcode"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginStart="5dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Toggle favorite"
-                android:padding="11dp"
+                android:padding="10dp"
                 android:src="@drawable/ic_favorite"
                 app:tint="#A9BDFF" />
 
-        </LinearLayout>
-
-        <!-- CONTENT PREVIEW AREA -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="17dp"
-            android:background="#18181B"
-            android:orientation="vertical"
-            android:padding="13dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="BARCODE CONTENT"
-                android:textColor="#777781"
-                android:textSize="9sp"
-                android:letterSpacing="0.13"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Tap anywhere on this card to view"
-                android:textColor="#A5A5AE"
-                android:textSize="11sp" />
-
-        </LinearLayout>
-
-        <!-- DIVIDER -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="15dp"
-            android:background="#303036" />
-
-        <!-- FOOTER -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_history"
-                app:tint="#777781" />
-
-            <TextView
-                android:id="@+id/textBarcodeDate"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="7dp"
-                android:layout_weight="1"
-                android:text="Oct 28, 2026, 12:00 PM"
-                android:textColor="#85858F"
-                android:textSize="11sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="VIEW"
-                android:textColor="#A9BDFF"
-                android:textSize="10sp"
-                android:letterSpacing="0.08"
-                android:textStyle="bold" />
-
-            <ImageView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:layout_marginStart="5dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_enlarge"
-                app:tint="#A9BDFF" />
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="23dp"
-                android:layout_marginHorizontal="9dp"
-                android:background="#393940" />
-
+            <!-- MORE OPTIONS -->
             <ImageButton
-                android:id="@+id/buttonRenameBarcode"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:id="@+id/buttonMoreBarcode"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="3dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Rename saved barcode"
+                android:contentDescription="More barcode options"
                 android:padding="10dp"
-                android:src="@drawable/ic_edit"
-                app:tint="#92929B" />
-
-            <ImageButton
-                android:id="@+id/buttonDeleteBarcode"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Delete saved barcode"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_delete"
+                android:src="@android:drawable/ic_menu_more"
                 app:tint="#92929B" />
 
         </LinearLayout>
+
+        <!-- PRESERVE EXISTING ADAPTER REFERENCES -->
+        <ImageButton
+            android:id="@+id/buttonRenameBarcode"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            android:contentDescription="Rename saved barcode" />
+
+        <ImageButton
+            android:id="@+id/buttonDeleteBarcode"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            android:contentDescription="Delete saved barcode" />
 
     </LinearLayout>
 
