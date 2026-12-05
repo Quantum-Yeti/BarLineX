@@ -1,14 +1,14 @@
 package me.theoria.barlinex.ui.preview;
 
-import android.graphics.Bitmap;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -19,159 +19,285 @@ import com.google.zxing.BarcodeFormat;
 import java.util.Locale;
 
 import me.theoria.barlinex.R;
+import me.theoria.barlinex.domain.barcode.BarcodeContentAnalyzer;
 import me.theoria.barlinex.domain.barcode.BarcodeStatistics;
 import me.theoria.barlinex.ui.controller.BarcodeActionController;
 import me.theoria.barlinex.ui.main.MainViewModel;
+import me.theoria.barlinex.ui.preview.chart.BarcodeCharacterCharts.CharacterCompositionChart;
+import me.theoria.barlinex.ui.preview.chart.BarcodeCharacterCharts.CharacterFrequencyChart;
+import me.theoria.barlinex.ui.preview.chart.BarcodeCharacterCharts.CharacterPositionChart;
 
+/**
+ * Coordinates the barcode preview screen and its UI components.
+ *
+ * Barcode generation and statistics are handled by MainViewModel.
+ * Character analysis is handled by BarcodeContentAnalyzer.
+ * Statistics presentation is handled by BarcodeStatisticsRenderer.
+ */
 public class BarcodePreviewActivity extends AppCompatActivity {
 
-    // Preview views
-    private ImageView imageBarcode;
-    private TextView textBarcodeName;
-    private TextView textBarcodeContent;
-    private TextView textBarcodeFormat;
+    private static final String EXTRA_BARCODE_CONTENT = "barcode_content";
+    private static final String EXTRA_BARCODE_FORMAT = "barcode_format";
 
-    // Toolbar buttons
-    private MaterialButton buttonBackBottom;
-    private MaterialButton buttonSaveImage;
-    private MaterialButton buttonShareBarcode;
+    private static final String DEFAULT_BARCODE_NAME = "Untitled Barcode";
+    private static final String DEFAULT_BARCODE_FORMAT = "QR_CODE";
 
-    // Expandable section buttons
-    private MaterialButton buttonContentDropDown;
-    private MaterialButton buttonDropDown;
+    private static final String MESSAGE_NO_CONTENT =
+            "No barcode content available";
 
-    // Expandable section containers
-    private LinearLayout contentBarcodeContent;
-    private LinearLayout contentBarcodeInformation;
+    private static final String MESSAGE_NO_STATISTICS =
+            "No statistics available";
 
-    // Statistics summary
-    private TextView textBarcodeLength;
+    private ImageView barcodeImageView;
 
-    // Individual statistics containers
-    private LinearLayout sectionGeneralStatistics;
-    private LinearLayout sectionCharacterAnalysis;
-    private LinearLayout sectionContentAnalysis;
-    private LinearLayout sectionEncodingDetails;
-    private LinearLayout sectionGenerationDetails;
+    private TextView barcodeNameTextView;
+    private TextView barcodeContentTextView;
+    private TextView barcodeFormatTextView;
+    private TextView barcodeLengthTextView;
 
-    // ViewModel
+    private MaterialButton backButton;
+
+    private LinearLayout barcodeContentContainer;
+    private LinearLayout barcodeInformationContainer;
+
+    private LinearLayout generalStatisticsContainer;
+    private LinearLayout characterAnalysisContainer;
+    private LinearLayout contentAnalysisContainer;
+    private LinearLayout encodingDetailsContainer;
+    private LinearLayout generationDetailsContainer;
+
+    private FrameLayout characterCompositionContainer;
+    private FrameLayout characterFrequencyContainer;
+    private FrameLayout characterPositionContainer;
+
+    private CharacterCompositionChart characterCompositionChart;
+    private CharacterFrequencyChart characterFrequencyChart;
+    private CharacterPositionChart characterPositionChart;
+
     private MainViewModel mainViewModel;
 
-    private boolean isContentExpanded = false;
-    private boolean isInformationExpanded = false;
+    private BarcodeStatisticsRenderer statisticsRenderer;
+
+    private String currentBarcodeContent = "";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_barcode_preview);
 
         initializeViews();
 
-        mainViewModel = new ViewModelProvider(this)
-                .get(MainViewModel.class);
+        initializeViewModel();
+        initializeStatisticsRenderer();
+        initializeCharts();
 
-        setupListeners();
+        configureLayout();
+        configureListeners();
+
         observeBarcodeImage();
         observeBarcodeStatistics();
+
         loadBarcodeDetails();
     }
 
+    /**
+     * Resolves all views required by the preview screen.
+     */
     private void initializeViews() {
 
-        // Preview
-        imageBarcode = findViewById(R.id.imageBarcode);
-        textBarcodeName = findViewById(R.id.textBarcodeName);
-        textBarcodeContent = findViewById(R.id.textBarcodeContent);
-        textBarcodeFormat = findViewById(R.id.textBarcodeFormat);
-
-        // Toolbar
-        buttonBackBottom = findViewById(R.id.buttonBackBottom);
-        buttonSaveImage = findViewById(R.id.buttonSaveImage);
-        buttonShareBarcode = findViewById(R.id.buttonShareBarcode);
-
-        // Dropdown buttons
-        buttonContentDropDown =
-                findViewById(R.id.buttonContentDropDown);
-
-        buttonDropDown =
-                findViewById(R.id.buttonDropDown);
-
-        // Expandable content
-        contentBarcodeContent =
-                findViewById(R.id.contentBarcodeContent);
-
-        contentBarcodeInformation =
-                findViewById(R.id.contentBarcodeInformation);
-
-        // Statistics summary
-        textBarcodeLength =
-                findViewById(R.id.textBarcodeLength);
-
-        // Statistics containers
-        sectionGeneralStatistics =
-                findViewById(R.id.sectionGeneralStatistics);
-
-        sectionCharacterAnalysis =
-                findViewById(R.id.sectionCharacterAnalysis);
-
-        sectionContentAnalysis =
-                findViewById(R.id.sectionContentAnalysis);
-
-        sectionEncodingDetails =
-                findViewById(R.id.sectionEncodingDetails);
-
-        sectionGenerationDetails =
-                findViewById(R.id.sectionGenerationDetails);
-    }
-
-    private void setupListeners() {
-
-        buttonBackBottom.setOnClickListener(v -> finish());
-
-        buttonContentDropDown.setOnClickListener(v ->
-                toggleSection(
-                        contentBarcodeContent,
-                        buttonContentDropDown,
-                        !isContentExpanded,
-                        true
-                )
+        barcodeImageView = requireView(
+                R.id.imageBarcode,
+                "imageBarcode"
         );
 
-        buttonDropDown.setOnClickListener(v ->
-                toggleSection(
-                        contentBarcodeInformation,
-                        buttonDropDown,
-                        !isInformationExpanded,
-                        false
-                )
+        barcodeNameTextView = requireView(
+                R.id.textBarcodeName,
+                "textBarcodeName"
+        );
+
+        barcodeContentTextView = requireView(
+                R.id.textBarcodeContent,
+                "textBarcodeContent"
+        );
+
+        barcodeFormatTextView = requireView(
+                R.id.textBarcodeFormat,
+                "textBarcodeFormat"
+        );
+
+        barcodeLengthTextView = requireView(
+                R.id.textBarcodeLength,
+                "textBarcodeLength"
+        );
+
+        backButton = requireView(
+                R.id.buttonBackBottom,
+                "buttonBackBottom"
+        );
+
+        barcodeContentContainer = requireView(
+                R.id.contentBarcodeContent,
+                "contentBarcodeContent"
+        );
+
+        barcodeInformationContainer = requireView(
+                R.id.contentBarcodeInformation,
+                "contentBarcodeInformation"
+        );
+
+        generalStatisticsContainer = requireView(
+                R.id.sectionGeneralStatistics,
+                "sectionGeneralStatistics"
+        );
+
+        characterAnalysisContainer = requireView(
+                R.id.sectionCharacterAnalysis,
+                "sectionCharacterAnalysis"
+        );
+
+        contentAnalysisContainer = requireView(
+                R.id.sectionContentAnalysis,
+                "sectionContentAnalysis"
+        );
+
+        encodingDetailsContainer = requireView(
+                R.id.sectionEncodingDetails,
+                "sectionEncodingDetails"
+        );
+
+        generationDetailsContainer = requireView(
+                R.id.sectionGenerationDetails,
+                "sectionGenerationDetails"
+        );
+
+        characterCompositionContainer = requireView(
+                R.id.chartCharacterComposition,
+                "chartCharacterComposition"
+        );
+
+        characterFrequencyContainer = requireView(
+                R.id.chartCharacterFrequency,
+                "chartCharacterFrequency"
+        );
+
+        characterPositionContainer = requireView(
+                R.id.chartCharacterPosition,
+                "chartCharacterPosition"
         );
     }
 
-    private void toggleSection(
-            LinearLayout section,
-            MaterialButton button,
-            boolean expand,
-            boolean isContentSection
+    /**
+     * Retrieves the existing application ViewModel.
+     */
+    private void initializeViewModel() {
+
+        mainViewModel = new ViewModelProvider(this)
+                .get(MainViewModel.class);
+    }
+
+    /**
+     * Creates the component responsible for rendering statistics.
+     */
+    private void initializeStatisticsRenderer() {
+
+        statisticsRenderer = new BarcodeStatisticsRenderer(
+                this,
+                generalStatisticsContainer,
+                characterAnalysisContainer,
+                contentAnalysisContainer,
+                encodingDetailsContainer,
+                generationDetailsContainer
+        );
+    }
+
+    /**
+     * Creates and attaches the three character analysis charts.
+     */
+    private void initializeCharts() {
+
+        characterCompositionChart =
+                new CharacterCompositionChart(this);
+
+        characterFrequencyChart =
+                new CharacterFrequencyChart(this);
+
+        characterPositionChart =
+                new CharacterPositionChart(this);
+
+        attachChart(
+                characterCompositionContainer,
+                characterCompositionChart,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        attachChart(
+                characterFrequencyContainer,
+                characterFrequencyChart,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        attachChart(
+                characterPositionContainer,
+                characterPositionChart,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+    }
+
+    /**
+     * Attaches a chart to its corresponding XML container.
+     */
+    private void attachChart(
+            @NonNull FrameLayout chartContainer,
+            @NonNull View chart,
+            int chartHeight
     ) {
 
-        section.setVisibility(expand ? View.VISIBLE : View.GONE);
+        chartContainer.removeAllViews();
 
-        button.animate()
-                .rotation(expand ? 180f : 0f)
-                .setDuration(180)
-                .start();
-
-        button.setContentDescription(
-                expand ? "Collapse section" : "Expand section"
+        chartContainer.addView(
+                chart,
+                new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        chartHeight
+                )
         );
+    }
 
-        if (isContentSection) {
-            isContentExpanded = expand;
-        } else {
-            isInformationExpanded = expand;
+    /**
+     * Configures the initial visibility of the preview sections.
+     */
+    private void configureLayout() {
+
+        barcodeContentContainer.setVisibility(View.VISIBLE);
+        barcodeInformationContainer.setVisibility(View.VISIBLE);
+
+        hideLegacyDropdown(R.id.buttonContentDropDown);
+        hideLegacyDropdown(R.id.buttonDropDown);
+    }
+
+    /**
+     * Hides obsolete dropdown controls when present in the XML layout.
+     */
+    private void hideLegacyDropdown(int viewId) {
+
+        View dropdown = findViewById(viewId);
+
+        if (dropdown != null) {
+            dropdown.setVisibility(View.GONE);
         }
     }
 
+    /**
+     * Registers the preview screen's navigation listeners.
+     */
+    private void configureListeners() {
+        backButton.setOnClickListener(view -> finish());
+    }
+
+    /**
+     * Retrieves the barcode information supplied by the launching Activity.
+     */
     private void loadBarcodeDetails() {
 
         String barcodeName = getIntent().getStringExtra(
@@ -179,295 +305,253 @@ public class BarcodePreviewActivity extends AppCompatActivity {
         );
 
         String barcodeContent = getIntent().getStringExtra(
-                "barcode_content"
+                EXTRA_BARCODE_CONTENT
         );
 
         String barcodeFormat = getIntent().getStringExtra(
-                "barcode_format"
+                EXTRA_BARCODE_FORMAT
         );
 
-        if (barcodeName == null || barcodeName.trim().isEmpty()) {
-            barcodeName = "Untitled Barcode";
-        }
+        barcodeName = normalizeBarcodeName(barcodeName);
+        barcodeContent = barcodeContent == null ? "" : barcodeContent;
+        barcodeFormat = normalizeBarcodeFormat(barcodeFormat);
 
-        if (barcodeContent == null) {
-            barcodeContent = "";
-        }
+        currentBarcodeContent = barcodeContent;
 
-        if (barcodeFormat == null || barcodeFormat.trim().isEmpty()) {
-            barcodeFormat = "QR_CODE";
-        }
+        barcodeNameTextView.setText(barcodeName);
+        barcodeContentTextView.setText(barcodeContent);
 
-        textBarcodeName.setText(barcodeName);
-        textBarcodeContent.setText(barcodeContent);
-        textBarcodeFormat.setText(formatDisplayName(barcodeFormat));
+        barcodeFormatTextView.setText(
+                formatBarcodeDisplayName(barcodeFormat)
+        );
 
-        if (barcodeContent.isEmpty()) {
-            textBarcodeLength.setText("No barcode content available");
+        if (currentBarcodeContent.isEmpty()) {
+
+            barcodeLengthTextView.setText(MESSAGE_NO_CONTENT);
+
             clearStatistics();
+            clearCharts();
+
             return;
         }
 
-        try {
-            BarcodeFormat format = BarcodeFormat.valueOf(
-                    barcodeFormat.toUpperCase(Locale.ROOT)
-            );
+        renderCharacterCharts(currentBarcodeContent);
 
-            mainViewModel.generateBarcode(
-                    barcodeContent,
-                    format,
-                    false
-            );
+        generateBarcode(
+                currentBarcodeContent,
+                barcodeFormat
+        );
+    }
 
-        } catch (IllegalArgumentException exception) {
-            textBarcodeFormat.setText(barcodeFormat);
-            textBarcodeLength.setText("Unsupported barcode format");
-            clearStatistics();
+    @NonNull
+    private String normalizeBarcodeName(@Nullable String barcodeName) {
+
+        if (barcodeName == null || barcodeName.trim().isEmpty()) {
+            return DEFAULT_BARCODE_NAME;
+        }
+
+        return barcodeName;
+    }
+
+    @NonNull
+    private String normalizeBarcodeFormat(@Nullable String barcodeFormat) {
+
+        if (barcodeFormat == null || barcodeFormat.trim().isEmpty()) {
+            return DEFAULT_BARCODE_FORMAT;
+        }
+
+        return barcodeFormat;
+    }
+
+    /**
+     * Analyzes the barcode content and updates each chart.
+     */
+    private void renderCharacterCharts(@NonNull String content) {
+
+        BarcodeContentAnalyzer.CharacterAnalysis characterAnalysis =
+                BarcodeContentAnalyzer.analyze(content);
+
+        characterCompositionChart.setData(characterAnalysis);
+        characterFrequencyChart.setData(characterAnalysis);
+        characterPositionChart.setData(characterAnalysis);
+    }
+
+    /**
+     * Resets all chart components to their empty state.
+     */
+    private void clearCharts() {
+
+        BarcodeContentAnalyzer.CharacterAnalysis emptyAnalysis =
+                BarcodeContentAnalyzer.analyze("");
+
+        if (characterCompositionChart != null) {
+            characterCompositionChart.setData(emptyAnalysis);
+        }
+
+        if (characterFrequencyChart != null) {
+            characterFrequencyChart.setData(emptyAnalysis);
+        }
+
+        if (characterPositionChart != null) {
+            characterPositionChart.setData(emptyAnalysis);
         }
     }
 
-    private String formatDisplayName(String format) {
+    /**
+     * Validates the barcode format and delegates generation to MainViewModel.
+     */
+    private void generateBarcode(
+            @NonNull String content,
+            @NonNull String formatValue
+    ) {
 
-        if (format == null) {
+        final BarcodeFormat barcodeFormat;
+
+        try {
+
+            barcodeFormat = BarcodeFormat.valueOf(
+                    formatValue.trim().toUpperCase(Locale.ROOT)
+            );
+
+        } catch (IllegalArgumentException exception) {
+
+            barcodeFormatTextView.setText(formatValue);
+
+            barcodeLengthTextView.setText(
+                    "Unsupported barcode format"
+            );
+
+            clearStatistics();
+            clearCharts();
+
+            return;
+        }
+
+        mainViewModel.generateBarcode(
+                content,
+                barcodeFormat,
+                false
+        );
+    }
+
+    /**
+     * Converts ZXing format identifiers into readable display names.
+     */
+    @NonNull
+    private String formatBarcodeDisplayName(@Nullable String format) {
+
+        if (format == null || format.trim().isEmpty()) {
             return "Barcode";
         }
 
-        switch (format.toUpperCase(Locale.ROOT)) {
+        switch (format.trim().toUpperCase(Locale.ROOT)) {
+
             case "QR_CODE":
                 return "QR Code";
 
             case "CODE_128":
                 return "Code 128";
 
+            case "CODE_39":
+                return "Code 39";
+
+            case "EAN_13":
+                return "EAN-13";
+
+            case "EAN_8":
+                return "EAN-8";
+
+            case "UPC_A":
+                return "UPC-A";
+
+            case "UPC_E":
+                return "UPC-E";
+
+            case "ITF":
+                return "ITF";
+
             default:
                 return format.replace("_", " ");
         }
     }
 
+    /**
+     * Observes generated barcode images and updates the preview.
+     */
     private void observeBarcodeImage() {
 
-        mainViewModel.getBarcodeImage().observe(this, bitmap -> {
+        mainViewModel.getBarcodeImage().observe(
+                this,
+                bitmap -> {
 
-            if (bitmap != null) {
-                imageBarcode.setImageBitmap(bitmap);
-            } else {
-                imageBarcode.setImageDrawable(null);
-            }
-        });
+                    if (bitmap != null) {
+                        barcodeImageView.setImageBitmap(bitmap);
+                    } else {
+                        barcodeImageView.setImageDrawable(null);
+                    }
+                }
+        );
     }
 
+    /**
+     * Observes barcode statistics and delegates their presentation
+     * to BarcodeStatisticsRenderer.
+     */
     private void observeBarcodeStatistics() {
 
-        mainViewModel.getBarcodeStatistics().observe(this, statistics -> {
+        mainViewModel.getBarcodeStatistics().observe(
+                this,
+                statistics -> {
 
-            if (statistics == null) {
-                textBarcodeLength.setText("No statistics available");
-                clearStatistics();
-                return;
-            }
+                    if (statistics == null) {
 
-            textBarcodeLength.setText(
-                    statistics.getCharacterCount()
-                            + " characters  \u2022  "
-                            + statistics.getByteCount()
-                            + " bytes"
-            );
+                        barcodeLengthTextView.setText(
+                                currentBarcodeContent.isEmpty()
+                                        ? MESSAGE_NO_CONTENT
+                                        : MESSAGE_NO_STATISTICS
+                        );
 
-            renderStatistics(statistics);
-        });
-    }
+                        clearStatistics();
+                        return;
+                    }
 
-    private void renderStatistics(BarcodeStatistics statistics) {
+                    barcodeLengthTextView.setText(
+                            statistics.getCharacterCount()
+                                    + " characters  •  "
+                                    + statistics.getByteCount()
+                                    + " bytes"
+                    );
 
-        clearStatistics();
-
-        if (statistics == null || statistics.getSections() == null) {
-            return;
-        }
-
-        for (BarcodeStatistics.Section section : statistics.getSections()) {
-
-            if (section == null || section.getMetrics() == null) {
-                continue;
-            }
-
-            LinearLayout container = getStatisticsContainer(
-                    section.getTitle()
-            );
-
-            if (container == null) {
-                continue;
-            }
-
-            for (BarcodeStatistics.Metric metric : section.getMetrics()) {
-
-                if (metric == null) {
-                    continue;
+                    statisticsRenderer.render(statistics);
                 }
+        );
+    }
 
-                container.addView(
-                        createStatisticRow(
-                                metric.getLabel(),
-                                metric.getValue()
-                        )
-                );
-            }
+    /**
+     * Clears all dynamically generated statistics sections.
+     */
+    private void clearStatistics() {
+        statisticsRenderer.clear();
+    }
 
-            container.setVisibility(
-                    container.getChildCount() > 0
-                            ? View.VISIBLE
-                            : View.GONE
+    /**
+     * Retrieves a required view and reports missing XML references immediately.
+     */
+    @NonNull
+    private <T extends View> T requireView(
+            int viewId,
+            @NonNull String viewName
+    ) {
+
+        T view = findViewById(viewId);
+
+        if (view == null) {
+            throw new IllegalStateException(
+                    "Required view is missing from activity_barcode_preview.xml: "
+                            + viewName
             );
         }
-    }
 
-    private LinearLayout getStatisticsContainer(String sectionTitle) {
-
-        if (sectionTitle == null) {
-            return null;
-        }
-
-        String normalizedTitle = sectionTitle
-                .trim()
-                .toLowerCase(Locale.ROOT);
-
-        switch (normalizedTitle) {
-
-            case "general statistics":
-                return sectionGeneralStatistics;
-
-            case "character analysis":
-                return sectionCharacterAnalysis;
-
-            case "content analysis":
-                return sectionContentAnalysis;
-
-            case "encoding details":
-                return sectionEncodingDetails;
-
-            case "generation details":
-                return sectionGenerationDetails;
-
-            default:
-                return null;
-        }
-    }
-
-    private TextView createSectionHeading(String title) {
-
-        TextView heading = new TextView(this);
-
-        heading.setText(title);
-        heading.setTextColor(0xFF92929B);
-        heading.setTextSize(12);
-        heading.setTypeface(null, Typeface.BOLD);
-        heading.setIncludeFontPadding(false);
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.bottomMargin = dp(10);
-
-        heading.setLayoutParams(params);
-
-        return heading;
-    }
-
-    private View createStatisticRow(String label, String value) {
-
-        LinearLayout row = new LinearLayout(this);
-
-        row.setLayoutParams(
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-        );
-
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView labelView = new TextView(this);
-
-        labelView.setText(label);
-        labelView.setTextColor(0xFFC4C4CE);
-        labelView.setTextSize(13);
-        labelView.setIncludeFontPadding(false);
-
-        LinearLayout.LayoutParams labelParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1f
-                );
-
-        labelView.setLayoutParams(labelParams);
-
-        TextView valueView = new TextView(this);
-
-        valueView.setText(value);
-        valueView.setTextColor(0xFFF5F5F5);
-        valueView.setTextSize(13);
-        valueView.setGravity(Gravity.END);
-        valueView.setIncludeFontPadding(false);
-        valueView.setTextIsSelectable(true);
-
-        LinearLayout.LayoutParams valueParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        valueView.setLayoutParams(valueParams);
-
-        row.addView(labelView);
-        row.addView(valueView);
-
-        LinearLayout.LayoutParams rowParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        rowParams.bottomMargin = dp(11);
-
-        row.setLayoutParams(rowParams);
-
-        return row;
-    }
-
-    private void clearStatistics() {
-
-        if (sectionGeneralStatistics != null) {
-            sectionGeneralStatistics.removeAllViews();
-        }
-
-        if (sectionCharacterAnalysis != null) {
-            sectionCharacterAnalysis.removeAllViews();
-        }
-
-        if (sectionContentAnalysis != null) {
-            sectionContentAnalysis.removeAllViews();
-        }
-
-        if (sectionEncodingDetails != null) {
-            sectionEncodingDetails.removeAllViews();
-        }
-
-        if (sectionGenerationDetails != null) {
-            sectionGenerationDetails.removeAllViews();
-        }
-    }
-
-    private int dp(int value) {
-
-        return (int) (
-                value * getResources()
-                        .getDisplayMetrics()
-                        .density
-        );
+        return view;
     }
 }
