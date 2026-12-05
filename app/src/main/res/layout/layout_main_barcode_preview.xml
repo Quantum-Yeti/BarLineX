@@ -9,7 +9,8 @@
     app:cardBackgroundColor="#1C1C1E"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="#303036"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,7 +35,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Live preview"
-                    android:textColor="#F5F5F5"
+                    android:textColor="#F5F5F7"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -62,11 +63,11 @@
 
         </LinearLayout>
 
-        <!-- Barcode Canvas -->
+        <!-- Barcode Preview -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="190dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:background="@drawable/bg_barcode_canvas"
             android:padding="12dp">
 
@@ -98,7 +99,7 @@
                     android:layout_marginTop="10dp"
                     android:gravity="center"
                     android:text="@string/barcode_preview"
-                    android:textColor="#777780"
+                    android:textColor="#85858F"
                     android:textSize="13sp" />
 
             </LinearLayout>
@@ -121,7 +122,7 @@
                 android:ellipsize="middle"
                 android:maxLines="1"
                 android:text="Enter text to begin"
-                android:textColor="#E5E5E5"
+                android:textColor="#E5E5E8"
                 android:textSize="13sp" />
 
             <TextView
@@ -135,177 +136,53 @@
 
         </LinearLayout>
 
-        <!-- Subtle Divider -->
+        <!-- Divider -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:background="#303034" />
+            android:layout_marginTop="18dp"
+            android:background="#303036" />
 
-        <!-- Preview Actions -->
-        <LinearLayout
+        <!-- More Actions -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/buttonMoreActions"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
+            android:layout_height="50dp"
+            android:layout_marginTop="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="#292F43"
+            app:cardCornerRadius="13dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#424C6A"
+            app:strokeWidth="1dp">
 
-            <!-- Share -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/buttonShare"
-                android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginEnd="5dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#25252B"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_more"
+                    android:tint="#A9BDFF" />
 
-                    <ImageView
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_share" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:text="More actions"
+                    android:textColor="#DCE4FF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Share"
-                        android:textColor="#D4D4D8"
-                        android:textSize="11sp" />
+            </LinearLayout>
 
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Customize -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/buttonCustomizeBarcode"
-                android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginHorizontal="3dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#25252B"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_custom" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="@string/customize"
-                        android:textColor="#D4D4D8"
-                        android:textSize="11sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Print -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/buttonPrintText"
-                android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginHorizontal="3dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#25252B"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_print" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="@string/print"
-                        android:textColor="#D4D4D8"
-                        android:textSize="11sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Expand -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/buttonEnlarge"
-                android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginStart="5dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#25252B"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_enlarge" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Expand"
-                        android:textColor="#D4D4D8"
-                        android:textSize="11sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-        </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 

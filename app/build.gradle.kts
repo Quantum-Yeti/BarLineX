@@ -77,5 +77,5 @@ dependencies {
     implementation (libs.review)
 
     // Google AdMob
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation(libs.play.services.ads)
 }

@@ -320,11 +320,6 @@ public class BarcodeInputController {
             barcodeContentInputLayout.setCounterMaxLength(maximumLength);
         }
 
-        // Format-specific guidance
-        // barcodeContentInputLayout.setHelperText(
-        //         BarcodeFormatRules.hintFor(barcodeFormat)
-        // );
-
         barcodeContentInputLayout.setError(null);
     }
 }

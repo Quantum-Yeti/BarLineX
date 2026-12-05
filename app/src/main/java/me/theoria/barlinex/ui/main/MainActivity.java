@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
@@ -44,7 +45,6 @@ public class MainActivity extends AppCompatActivity {
     private TextInputLayout contentInputLayout;
 
     private MaterialButton buttonSaveBarcode;
-    private MaterialButton buttonExportBarcode;
 
     private ImageView imagePreview;
 
@@ -71,7 +71,6 @@ public class MainActivity extends AppCompatActivity {
     private BarcodeInputController inputController;
     private BarcodePreviewController previewController;
     private BarcodeActionController actionController;
-    private QrTemplateController qrTemplateController;
     private BarcodeRestoreController restoreController;
 
     // Activity result launchers
@@ -126,7 +125,7 @@ public class MainActivity extends AppCompatActivity {
         contentInputLayout = findViewById(R.id.barcodeUserContentLayout);
 
         buttonSaveBarcode = findViewById(R.id.buttonSaveBarcodeToDB);
-        buttonExportBarcode = findViewById(R.id.buttonExportBarcode);
+        MaterialButton buttonExportBarcode = findViewById(R.id.buttonExportBarcode);
 
         imagePreview = findViewById(R.id.imagePreview);
 
@@ -164,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
 
         initializeInputController();
 
-        qrTemplateController = new QrTemplateController(
+        QrTemplateController qrTemplateController = new QrTemplateController(
                 qrContentTypeSection,
                 qrContentTypeDropdown,
                 findViewById(R.id.barcodeContentLabel),
@@ -237,31 +236,62 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // Barcode actions
+    // Barcode actions
     private void setupBarcodeActions() {
 
         buttonSaveBarcode.setOnClickListener(
                 view -> actionController.saveBarcode()
         );
 
-        /*buttonExportBarcode.setOnClickListener(
+        /*
+        buttonExportBarcode.setOnClickListener(
                 view -> actionController.showExportMenu()
-        );*/
+        );
+        */
 
-        findViewById(R.id.buttonCustomizeBarcode).setOnClickListener(
-                view -> actionController.customizeBarcode()
+        findViewById(R.id.buttonMoreActions).setOnClickListener(
+                view -> showBarcodeActionsSheet()
+        );
+    }
+
+    // Barcode actions bottom sheet
+    private void showBarcodeActionsSheet() {
+
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+
+        View sheetView = getLayoutInflater().inflate(
+                R.layout.layout_main_bottom_sheet_barcode_actions,
+                findViewById(android.R.id.content),
+                false
         );
 
-        findViewById(R.id.buttonShare).setOnClickListener(
-                view -> actionController.shareBarcodeImage()
-        );
+        dialog.setContentView(sheetView);
 
-        findViewById(R.id.buttonPrintText).setOnClickListener(
-                view -> actionController.printBarcodeImage()
-        );
+        // Share
+        sheetView.findViewById(R.id.buttonShare).setOnClickListener(view -> {
+            dialog.dismiss();
+            actionController.shareBarcodeImage();
+        });
 
-        findViewById(R.id.buttonEnlarge).setOnClickListener(
-                view -> actionController.openEnlargedPreview()
-        );
+        // Customize
+        sheetView.findViewById(R.id.buttonCustomizeBarcode).setOnClickListener(view -> {
+            dialog.dismiss();
+            actionController.customizeBarcode();
+        });
+
+        // Print
+        sheetView.findViewById(R.id.buttonPrintText).setOnClickListener(view -> {
+            dialog.dismiss();
+            actionController.printBarcodeImage();
+        });
+
+        // Expand
+        sheetView.findViewById(R.id.buttonEnlarge).setOnClickListener(view -> {
+            dialog.dismiss();
+            actionController.openEnlargedPreview();
+        });
+
+        dialog.show();
     }
 
     // Activity result launchers
