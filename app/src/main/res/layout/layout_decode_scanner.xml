@@ -78,8 +78,7 @@
         <ImageView
             android:layout_width="72dp"
             android:layout_height="72dp"
-            android:src="@drawable/ic_scan_number"
-            android:tint="#91A8FF"
+            android:src="@drawable/ic_app_icon"
             android:contentDescription="Scanner icon" />
 
         <TextView
