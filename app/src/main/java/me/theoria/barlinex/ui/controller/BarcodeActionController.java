@@ -273,6 +273,9 @@ public class BarcodeActionController {
     /**
      * Saves the current barcode image using BarcodeImageHelper.
      */
+    /**
+     * Saves the currently generated barcode image.
+     */
     public void exportBarcodeImage() {
 
         Bitmap bitmap = getCurrentBarcodeImage();
@@ -282,18 +285,52 @@ public class BarcodeActionController {
             return;
         }
 
+        exportBarcodeImage(activity, bitmap);
+    }
+
+    /**
+     * Saves a supplied barcode image using the shared image helper.
+     *
+     * @param activity Hosting activity.
+     * @param bitmap   Barcode image to export.
+     */
+    public static void exportBarcodeImage(
+            @NonNull AppCompatActivity activity,
+            @Nullable Bitmap bitmap
+    ) {
+
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+
+        if (bitmap == null || bitmap.isRecycled()) {
+            Toast.makeText(
+                    activity,
+                    "No barcode image available",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
         try {
 
             BarcodeImageHelper.saveImage(activity, bitmap);
 
-            showToast("PNG saved to Pictures/BarLineX");
+            Toast.makeText(
+                    activity,
+                    "PNG saved to Pictures/BarLineX",
+                    Toast.LENGTH_SHORT
+            ).show();
 
         } catch (IOException | SecurityException e) {
 
             Log.e(TAG, "Failed to save barcode PNG", e);
 
-            // Avoid displaying internal exception details to users.
-            showToast("Image save failed");
+            Toast.makeText(
+                    activity,
+                    "Image save failed",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 

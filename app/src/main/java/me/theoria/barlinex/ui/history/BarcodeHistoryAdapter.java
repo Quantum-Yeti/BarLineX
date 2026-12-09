@@ -51,6 +51,7 @@ public class BarcodeHistoryAdapter
     private final OnBarcodeDeleteListener deleteListener;
     private final OnFavoriteClickListener favoriteListener;
     private final OnBarcodeEditListener editListener;
+    private final OnBarcodeExportListener exportListener;
 
     // Background barcode generation
     private static final ExecutorService barcodeExecutor =
@@ -83,17 +84,23 @@ public class BarcodeHistoryAdapter
         void onRename(BarcodeEntity barcode);
     }
 
+    public interface OnBarcodeExportListener {
+        void onExport(BarcodeEntity barcode);
+    }
+
     // Constructor
     public BarcodeHistoryAdapter(
             OnBarcodeClickListener clickListener,
             OnBarcodeDeleteListener deleteListener,
             OnFavoriteClickListener favoriteListener,
-            OnBarcodeEditListener editListener
+            OnBarcodeEditListener editListener,
+            OnBarcodeExportListener exportListener
     ) {
         this.clickListener = clickListener;
         this.deleteListener = deleteListener;
         this.favoriteListener = favoriteListener;
         this.editListener = editListener;
+        this.exportListener = exportListener;
     }
 
     // Create ViewHolder
@@ -207,7 +214,6 @@ public class BarcodeHistoryAdapter
     }
 
     // More Options Menu
-    // More Options Menu
     private void showBarcodeMenu(View anchor, BarcodeEntity barcode) {
 
         PopupMenu popupMenu = new PopupMenu(
@@ -218,28 +224,20 @@ public class BarcodeHistoryAdapter
                 anchor
         );
 
-        // Rename
-        popupMenu.getMenu()
-                .add(0, 1, 0, "Rename")
-                .setIcon(R.drawable.ic_edit)
-                .setIconTintList(
-                        ColorStateList.valueOf(Color.parseColor("#A9BDFF"))
-                );
-
-        // Delete
-        popupMenu.getMenu()
-                .add(0, 2, 1, "Delete")
-                .setIcon(R.drawable.ic_delete)
-                .setIconTintList(
-                        ColorStateList.valueOf(Color.parseColor("#FF8A8A"))
-                );
+        popupMenu.getMenuInflater().inflate(
+                R.menu.menu_history_more_options,
+                popupMenu.getMenu()
+        );
 
         popupMenu.setForceShowIcon(true);
 
+        // Style menu titles and icons.
         for (int i = 0; i < popupMenu.getMenu().size(); i++) {
+
             MenuItem item = popupMenu.getMenu().getItem(i);
 
             SpannableString title = new SpannableString(item.getTitle());
+
             title.setSpan(
                     new ForegroundColorSpan(Color.parseColor("#F2F2F5")),
                     0,
@@ -248,27 +246,61 @@ public class BarcodeHistoryAdapter
             );
 
             item.setTitle(title);
+
+            if (item.getIcon() == null) {
+                continue;
+            }
+
+            int itemId = item.getItemId();
+            int tintColor;
+
+            if (itemId == R.id.action_rename
+                    || itemId == R.id.action_export_barcode_png) {
+
+                tintColor = Color.parseColor("#A9BDFF");
+
+            } else if (itemId == R.id.action_delete) {
+
+                tintColor = Color.parseColor("#FF8A8A");
+
+            } else {
+                continue;
+            }
+
+            item.setIconTintList(ColorStateList.valueOf(tintColor));
         }
 
+        // Handle menu actions.
         popupMenu.setOnMenuItemClickListener(item -> {
 
-            switch (item.getItemId()) {
+            int itemId = item.getItemId();
 
-                case 1:
-                    if (editListener != null) {
-                        editListener.onRename(barcode);
-                    }
-                    return true;
+            if (itemId == R.id.action_rename) {
 
-                case 2:
-                    if (deleteListener != null) {
-                        deleteListener.onDelete(barcode);
-                    }
-                    return true;
+                if (editListener != null) {
+                    editListener.onRename(barcode);
+                }
 
-                default:
-                    return false;
+                return true;
+
+            } else if (itemId == R.id.action_export_barcode_png) {
+
+                if (exportListener != null) {
+                    exportListener.onExport(barcode);
+                }
+
+                return true;
+
+            } else if (itemId == R.id.action_delete) {
+
+                if (deleteListener != null) {
+                    deleteListener.onDelete(barcode);
+                }
+
+                return true;
             }
+
+            return false;
         });
 
         popupMenu.show();

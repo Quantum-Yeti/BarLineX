@@ -1,6 +1,8 @@
 package me.theoria.barlinex.ui.history;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -8,6 +10,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -15,6 +18,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
+
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
 
 import me.theoria.barlinex.R;
 import me.theoria.barlinex.data.local.BarcodeEntity;
@@ -93,7 +104,8 @@ public class HistoryActivity extends AppCompatActivity {
                 this::openBarcode,
                 this::deleteBarcode,
                 this::toggleFavorite,
-                this::editBarcode
+                this::editBarcode,
+                this::exportBarcode
         );
     }
 
@@ -282,6 +294,130 @@ public class HistoryActivity extends AppCompatActivity {
 
         setResult(RESULT_OK, result);
         finish();
+    }
+
+    /**
+     * Exports the selected saved barcode as a PNG image.
+     *
+     * @param barcode Saved barcode selected from History.
+     */
+    private void exportBarcode(BarcodeEntity barcode) {
+
+        if (barcode == null
+                || barcode.barcodeContent == null
+                || barcode.barcodeContent.trim().isEmpty()
+                || barcode.barcodeFormat == null) {
+
+            Toast.makeText(
+                    this,
+                    "Unable to export barcode",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        Bitmap bitmap = null;
+
+        try {
+
+            BarcodeFormat format = parseBarcodeFormat(barcode.barcodeFormat);
+
+            if (format == null) {
+                throw new IllegalArgumentException("Unsupported barcode format");
+            }
+
+            boolean isQrCode = format == BarcodeFormat.QR_CODE;
+
+            int width = isQrCode ? 1000 : 1200;
+            int height = isQrCode ? 1000 : 400;
+
+            Map<EncodeHintType, Object> hints =
+                    new EnumMap<>(EncodeHintType.class);
+
+            hints.put(EncodeHintType.MARGIN, 2);
+
+            BitMatrix matrix = new MultiFormatWriter().encode(
+                    barcode.barcodeContent,
+                    format,
+                    width,
+                    height,
+                    hints
+            );
+
+            int matrixWidth = matrix.getWidth();
+            int matrixHeight = matrix.getHeight();
+
+            int[] pixels = new int[matrixWidth * matrixHeight];
+
+            for (int y = 0; y < matrixHeight; y++) {
+                for (int x = 0; x < matrixWidth; x++) {
+
+                    pixels[y * matrixWidth + x] =
+                            matrix.get(x, y) ? Color.BLACK : Color.WHITE;
+                }
+            }
+
+            bitmap = Bitmap.createBitmap(
+                    matrixWidth,
+                    matrixHeight,
+                    Bitmap.Config.ARGB_8888
+            );
+
+            bitmap.setPixels(
+                    pixels,
+                    0,
+                    matrixWidth,
+                    0,
+                    0,
+                    matrixWidth,
+                    matrixHeight
+            );
+
+            BarcodeActionController.exportBarcodeImage(this, bitmap);
+
+        } catch (Exception exception) {
+
+            android.util.Log.e(
+                    "HistoryActivity",
+                    "Failed to generate barcode image for export",
+                    exception
+            );
+
+            Toast.makeText(
+                    this,
+                    "Unable to export barcode image",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+        } finally {
+
+            if (bitmap != null && !bitmap.isRecycled()) {
+                bitmap.recycle();
+            }
+        }
+    }
+
+    /**
+     * Converts a stored barcode format name into a ZXing format.
+     */
+    @Nullable
+    private BarcodeFormat parseBarcodeFormat(String formatName) {
+
+        if (formatName == null || formatName.trim().isEmpty()) {
+            return null;
+        }
+
+        String normalized = formatName.trim()
+                .toUpperCase(Locale.US)
+                .replace(" ", "_")
+                .replace("-", "_");
+
+        try {
+            return BarcodeFormat.valueOf(normalized);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
     }
 
     // Navigation

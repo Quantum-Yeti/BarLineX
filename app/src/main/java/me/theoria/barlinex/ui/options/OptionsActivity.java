@@ -65,6 +65,22 @@ public class OptionsActivity extends AppCompatActivity {
             );
             startActivity(intent);
         });
+
+        MaterialSwitch switchShowBarcodeNumbers =
+                findViewById(R.id.switchShowBarcodeNumbers);
+
+        SharedPreferences preferences =
+                getSharedPreferences("BarLineXPreferences", MODE_PRIVATE);
+
+        switchShowBarcodeNumbers.setChecked(
+                preferences.getBoolean("show_barcode_numbers", false)
+        );
+
+        switchShowBarcodeNumbers.setOnCheckedChangeListener((button, checked) ->
+                preferences.edit()
+                        .putBoolean("show_barcode_numbers", checked)
+                        .apply()
+        );
     }
 
     private void setupAutoSaveSwitch() {

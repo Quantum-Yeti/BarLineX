@@ -49,4 +49,7 @@
     <string name="ellipses">...</string>
     <string name="barcode_selection">Barcode Selection</string>
     <string name="app_version">App Version</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="export_png">Export PNG</string>
 </resources>

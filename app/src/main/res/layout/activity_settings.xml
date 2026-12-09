@@ -38,7 +38,7 @@
 
             <include layout="@layout/layout_options_general" />
 
-            <include layout="@layout/layout_options_scanner" />
+            <include layout="@layout/layout_options_barcode__display" />
 
             <include layout="@layout/layout_options_storage" />
 
