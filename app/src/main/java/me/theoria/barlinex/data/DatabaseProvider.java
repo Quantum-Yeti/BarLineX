@@ -21,7 +21,6 @@ public final class DatabaseProvider {
                             BarcodeDatabase.class,
                             "barlinex_database"
                     )
-                            .fallbackToDestructiveMigration(true)
                             .build();
                 }
             }

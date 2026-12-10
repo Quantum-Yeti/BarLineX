@@ -140,9 +140,7 @@ public final class BarcodeStatistics {
 
         encoding.add(
                 "Barcode Format",
-                format == BarcodeFormat.QR_CODE
-                        ? "QR Code"
-                        : "CODE 128"
+                getBarcodeFormatName(format)
         );
 
         if (format == BarcodeFormat.QR_CODE && qrCode != null) {
@@ -314,6 +312,41 @@ public final class BarcodeStatistics {
 
         public List<Metric> getMetrics() {
             return metrics;
+        }
+    }
+
+    private static String getBarcodeFormatName(BarcodeFormat format) {
+        if (format == null) {
+            return "Unknown";
+        }
+
+        switch (format) {
+            case QR_CODE:
+                return "QR Code";
+            case CODE_128:
+                return "Code 128";
+            case CODE_39:
+                return "Code 39";
+            case EAN_13:
+                return "EAN-13";
+            case EAN_8:
+                return "EAN-8";
+            case UPC_A:
+                return "UPC-A";
+            case UPC_E:
+                return "UPC-E";
+            case ITF:
+                return "ITF";
+            case CODABAR:
+                return "Codabar";
+            case PDF_417:
+                return "PDF417";
+            case DATA_MATRIX:
+                return "Data Matrix";
+            case AZTEC:
+                return "Aztec";
+            default:
+                return format.name();
         }
     }
 

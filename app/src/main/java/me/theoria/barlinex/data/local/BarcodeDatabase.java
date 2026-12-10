@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase;
 @Database(
         entities = {BarcodeEntity.class},
         version = 5,
-        exportSchema = false
+        exportSchema = true
 )
 public abstract class BarcodeDatabase extends RoomDatabase {
 
