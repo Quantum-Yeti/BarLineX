@@ -12,7 +12,7 @@ public final class BarcodeValidator {
 
     public static String validate(BarcodeFormat format, String text) {
 
-        if (!BarcodeFormatRules.isSupported(format)) {
+        if (format == null || !BarcodeFormatRules.isSupported(format)) {
             return "Unsupported barcode format";
         }
 
@@ -21,7 +21,7 @@ public final class BarcodeValidator {
         }
 
         if (BarcodeFormatRules.isNumericOnly(format)
-                && !text.matches("\\d+")) {
+                && !text.matches("[0-9]+")) {
             return "Digits only";
         }
 
@@ -38,7 +38,17 @@ public final class BarcodeValidator {
 
         switch (format) {
 
+            case CODE_128:
+                return text.chars().allMatch(c -> c <= 127)
+                        ? null
+                        : "Code 128 supports ASCII characters only";
+
             case CODE_39:
+
+                if (text.length() > 80) {
+                    return "Maximum 80 characters allowed";
+                }
+
                 return text.matches("[A-Z0-9 .$/+%-]+")
                         ? null
                         : "Use capitals, digits and - . $ / + % only";
@@ -122,6 +132,13 @@ public final class BarcodeValidator {
 
     private static boolean hasValidCheckDigit(String digits) {
 
+        if (digits == null
+                || digits.length() < 2
+                || !digits.matches("[0-9]+")) {
+
+            return false;
+        }
+
         int sum = 0;
 
         for (int i = digits.length() - 2; i >= 0; i--) {
@@ -138,13 +155,29 @@ public final class BarcodeValidator {
         return expected == actual;
     }
 
-    // Existing UPC-E generation validation
+    // UPC-E generation validation
 
     private static String validateUpcE(String text) {
 
-        // Preserve your existing generation behavior here.
-        // This is separate from scanned UPC-E check-digit validation.
-        return null;
+        if (text.length() != 7 && text.length() != 8) {
+            return "UPC-E must contain 7 or 8 digits";
+        }
+
+        String numberSystem = text.substring(0, 1);
+
+        if (!numberSystem.equals("0") && !numberSystem.equals("1")) {
+            return "UPC-E must start with 0 or 1";
+        }
+
+        // Seven digits: the check digit is generated automatically.
+        if (text.length() == 7) {
+            return null;
+        }
+
+        // Eight digits: validate the supplied check digit.
+        return isValidUpcECheckDigit(text)
+                ? null
+                : "Check digit doesn't match";
     }
 
     // Scanned EAN / UPC-A check-digit validation

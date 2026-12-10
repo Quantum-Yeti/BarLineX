@@ -24,6 +24,8 @@ public final class BarcodeFormatRules {
         // Utility class
     }
 
+    // Supported formats
+
     public static List<BarcodeFormat> getSupportedFormats() {
         return SUPPORTED_FORMATS;
     }
@@ -32,6 +34,8 @@ public final class BarcodeFormatRules {
         return format != null && SUPPORTED_FORMATS.contains(format);
     }
 
+    // Minimum content length
+
     public static int minLengthFor(BarcodeFormat format) {
 
         if (format == null) {
@@ -39,11 +43,11 @@ public final class BarcodeFormatRules {
         }
 
         switch (format) {
+
             case EAN_13:
                 return 12;
 
             case EAN_8:
-
             case UPC_E:
                 return 7;
 
@@ -58,6 +62,8 @@ public final class BarcodeFormatRules {
         }
     }
 
+    // Maximum content length
+
     public static int maxLengthFor(BarcodeFormat format) {
 
         if (format == null) {
@@ -65,6 +71,10 @@ public final class BarcodeFormatRules {
         }
 
         switch (format) {
+
+            case CODE_39:
+                return 80;
+
             case EAN_13:
                 return 13;
 
@@ -80,6 +90,8 @@ public final class BarcodeFormatRules {
         }
     }
 
+    // Character restrictions
+
     public static boolean isNumericOnly(BarcodeFormat format) {
 
         if (format == null) {
@@ -87,6 +99,7 @@ public final class BarcodeFormatRules {
         }
 
         switch (format) {
+
             case EAN_13:
             case EAN_8:
             case UPC_A:
@@ -103,6 +116,8 @@ public final class BarcodeFormatRules {
         return format == BarcodeFormat.ITF;
     }
 
+    // User-facing format hints
+
     public static String hintFor(BarcodeFormat format) {
 
         if (format == null) {
@@ -110,21 +125,24 @@ public final class BarcodeFormatRules {
         }
 
         switch (format) {
+
             case QR_CODE:
                 return "Any text, link or URL";
 
             case CODE_128:
-                return "Letters, numbers and symbols";
+                return "ASCII letters, numbers and symbols";
 
             case CODE_39:
-                return "A–Z, 0–9 and - . $ / + %";
+                return "A–Z, 0–9 and - . $ / + % (max 80)";
 
             case EAN_13:
                 return "12 or 13 digits";
 
             case EAN_8:
-            case UPC_E:
                 return "7 or 8 digits";
+
+            case UPC_E:
+                return "7 or 8 digits (number system 0 or 1)";
 
             case UPC_A:
                 return "11 or 12 digits";

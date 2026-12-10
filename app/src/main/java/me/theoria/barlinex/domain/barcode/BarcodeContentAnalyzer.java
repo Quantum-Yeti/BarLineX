@@ -3,6 +3,7 @@ package me.theoria.barlinex.domain.barcode;
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,10 +26,14 @@ public final class BarcodeContentAnalyzer {
     public static final int MAX_POSITION_CHARACTERS = 120;
 
     private BarcodeContentAnalyzer() {
+        // Utility class.
     }
 
     /**
      * Analyzes the supplied content using Unicode code points.
+     *
+     * @param content barcode content to analyze
+     * @return immutable character analysis results
      */
     @NonNull
     public static CharacterAnalysis analyze(@NonNull String content) {
@@ -68,6 +73,9 @@ public final class BarcodeContentAnalyzer {
 
     /**
      * Determines which visualization category contains a character.
+     *
+     * @param codePoint Unicode code point
+     * @return corresponding character category
      */
     public static int getCharacterCategory(int codePoint) {
 
@@ -108,13 +116,29 @@ public final class BarcodeContentAnalyzer {
                 int totalCharacterCount
         ) {
 
-            this.categoryCounts = categoryCounts;
-            this.characterFrequencies = characterFrequencies;
-            this.charactersInOrder = charactersInOrder;
+            this.categoryCounts = categoryCounts.clone();
+
+            this.characterFrequencies =
+                    Collections.unmodifiableMap(
+                            new LinkedHashMap<>(characterFrequencies)
+                    );
+
+            this.charactersInOrder =
+                    Collections.unmodifiableList(
+                            new ArrayList<>(charactersInOrder)
+                    );
+
             this.totalCharacterCount = totalCharacterCount;
         }
 
         public int getCategoryCount(int category) {
+
+            if (category < 0 || category >= CATEGORY_COUNT) {
+                throw new IllegalArgumentException(
+                        "Invalid character category: " + category
+                );
+            }
+
             return categoryCounts[category];
         }
 
@@ -143,12 +167,12 @@ public final class BarcodeContentAnalyzer {
             );
 
             if (entries.size() > MAX_FREQUENCY_ITEMS) {
-                return new ArrayList<>(
+                entries = new ArrayList<>(
                         entries.subList(0, MAX_FREQUENCY_ITEMS)
                 );
             }
 
-            return entries;
+            return Collections.unmodifiableList(entries);
         }
     }
 }

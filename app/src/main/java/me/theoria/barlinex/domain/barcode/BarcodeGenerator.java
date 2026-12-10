@@ -62,10 +62,9 @@ public final class BarcodeGenerator {
             );
         }
 
-        if (format != BarcodeFormat.QR_CODE
-                && format != BarcodeFormat.CODE_128) {
+        if (!BarcodeFormatRules.isSupported(format)) {
             throw new IllegalArgumentException(
-                    "Only QR_CODE and CODE_128 are supported."
+                    "Unsupported barcode format."
             );
         }
 
@@ -114,9 +113,11 @@ public final class BarcodeGenerator {
                     hints
             );
 
-            code128Modules = new Code128Writer()
-                    .encode(content)
-                    .length;
+            if (format == BarcodeFormat.CODE_128) {
+                code128Modules = new Code128Writer()
+                        .encode(content)
+                        .length;
+            }
         }
 
         Bitmap bitmap = Bitmap.createBitmap(

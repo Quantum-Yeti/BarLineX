@@ -97,8 +97,10 @@ public final class BarcodeStatistics {
         general.add("UTF-8 Size", bytes + " bytes");
         general.add("Words", String.valueOf(words));
         general.add("Lines", String.valueOf(lines));
-        general.add("Unique Characters",
-                String.valueOf(uniqueCharacters.size()));
+        general.add(
+                "Unique Characters",
+                String.valueOf(uniqueCharacters.size())
+        );
 
         sections.add(general);
 
@@ -258,8 +260,12 @@ public final class BarcodeStatistics {
             return "Email Address";
         }
 
-        if (value.matches("^\\+?[0-9() .-]{7,}$")) {
-            return "Phone Number";
+        if (value.matches("(?i)^tel:.+")) {
+            return "Telephone Link";
+        }
+
+        if (value.matches("(?i)^sms:.+")) {
+            return "SMS Link";
         }
 
         if (value.matches("(?i)^WIFI:.*")) {
