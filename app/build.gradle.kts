@@ -13,8 +13,8 @@ android {
         applicationId = "me.theoria.barlinex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 24
-        versionName = "3.4"
+        versionCode = 25
+        versionName = "3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -24,12 +24,21 @@ android {
             optimization {
                 enable = true
             }
+
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    androidResources {
+        @Suppress("UnstableApiUsage")
+        localeFilters += listOf("en") // English only
     }
 }
 
@@ -78,4 +87,5 @@ dependencies {
 
     // Google AdMob
     implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
 }

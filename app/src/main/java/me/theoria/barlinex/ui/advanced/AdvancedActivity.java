@@ -22,6 +22,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 
 import me.theoria.barlinex.R;
+import me.theoria.barlinex.domain.ads.ConsentManager;
 import me.theoria.barlinex.ui.common.BottomNavigationHelper;
 import me.theoria.barlinex.ui.common.WindowsInsetHelper;
 import me.theoria.barlinex.ui.decode.DecodeActivity;
@@ -57,8 +58,20 @@ public class AdvancedActivity extends AppCompatActivity {
         setupAdvancedOptionSelect();
         setupBottomNavigation();
 
-        loadInterstitialAd();
-        loadBannerAd();
+        ConsentManager.requestConsent(this, () -> {
+
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            if (!ConsentManager.canRequestAds(this)) {
+                Log.d(TAG, "Ads unavailable: consent requirements not satisfied.");
+                return;
+            }
+
+            loadInterstitialAd();
+            loadBannerAd();
+        });
     }
 
     private void initializeViews() {
