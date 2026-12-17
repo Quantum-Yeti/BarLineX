@@ -10,8 +10,8 @@ import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
@@ -43,6 +43,7 @@ public class AdvancedActivity extends AppCompatActivity {
     private BottomNavigationView bottomNavigation;
     private InterstitialAd interstitialAd;
     private FrameLayout adContainer;
+    private AdView adView; // Tracked so we can clean it up in onDestroy()
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +75,15 @@ public class AdvancedActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onDestroy() {
+        if (adView != null) {
+            adView.destroy();
+            adView = null;
+        }
+        super.onDestroy();
+    }
+
     private void initializeViews() {
         bottomNavigation = findViewById(R.id.bottomNavigation);
         adContainer = findViewById(R.id.adContainer);
@@ -89,7 +99,8 @@ public class AdvancedActivity extends AppCompatActivity {
         MaterialCardView cardBarcodeDecoder =
                 findViewById(R.id.cardBarcodeDecoder);
 
-        cardBarcodeDecoder.setOnClickListener(v -> openDecoder());
+        // Show interstitial on user click, then navigate to DecodeActivity
+        cardBarcodeDecoder.setOnClickListener(v -> showInterstitialThenOpenDecoder());
     }
 
     private void setupSettingsNavigation() {
@@ -116,12 +127,8 @@ public class AdvancedActivity extends AppCompatActivity {
 
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd ad) {
-                        Log.d(TAG, "Interstitial loaded.");
-
+                        Log.d(TAG, "Interstitial preloaded and ready.");
                         interstitialAd = ad;
-
-                        // Display automatically when AdvancedActivity opens.
-                        showInterstitialAd();
                     }
 
                     @Override
@@ -136,6 +143,9 @@ public class AdvancedActivity extends AppCompatActivity {
     private void loadBannerAd() {
 
         adContainer.post(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
 
             int adWidthPixels = adContainer.getWidth();
 
@@ -148,10 +158,13 @@ public class AdvancedActivity extends AppCompatActivity {
 
             int adWidthDp = (int) (adWidthPixels / density);
 
-            AdView adView = new AdView(this);
+            if (adView != null) {
+                adView.destroy();
+            }
+            adContainer.removeAllViews();
 
+            adView = new AdView(this);
             adView.setAdUnitId(BANNER_AD_UNIT_ID);
-
             adView.setAdSize(
                     AdSize.getLargeAnchoredAdaptiveBannerAdSize(
                             this,
@@ -175,8 +188,9 @@ public class AdvancedActivity extends AppCompatActivity {
         });
     }
 
-    private void showInterstitialAd() {
+    private void showInterstitialThenOpenDecoder() {
         if (interstitialAd == null || isFinishing() || isDestroyed()) {
+            openDecoder();
             return;
         }
 
@@ -194,6 +208,7 @@ public class AdvancedActivity extends AppCompatActivity {
                     @Override
                     public void onAdDismissedFullScreenContent() {
                         Log.d(TAG, "Interstitial dismissed.");
+                        openDecoder();
                     }
 
                     @Override
@@ -201,6 +216,7 @@ public class AdvancedActivity extends AppCompatActivity {
                             @NonNull AdError error) {
                         Log.e(TAG, "Interstitial display failed: "
                                 + error.getMessage());
+                        openDecoder();
                     }
                 }
         );

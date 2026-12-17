@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -21,6 +22,7 @@ import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 
 import me.theoria.barlinex.R;
+import me.theoria.barlinex.domain.ads.ConsentManager;
 
 public class OptionsActivity extends AppCompatActivity {
 
@@ -48,6 +50,8 @@ public class OptionsActivity extends AppCompatActivity {
         buttonBack.setOnClickListener(v -> finish());
 
         setupOptionsDefaultFormatDropdown();
+
+        setupPrivacyOptionsButton();
 
         setupAutoSaveSwitch();
 
@@ -82,6 +86,45 @@ public class OptionsActivity extends AppCompatActivity {
                         .apply()
         );
     }
+
+    private void setupPrivacyOptionsButton() {
+        MaterialButton buttonPrivacySettings = findViewById(R.id.buttonPrivacySettings);
+        if (buttonPrivacySettings == null) {
+            return;
+        }
+
+        ConsentManager consentManager = ConsentManager.getInstance(this);
+
+        // Update visibility immediately if status is already known
+        updatePrivacyButtonVisibility(buttonPrivacySettings, consentManager);
+
+        // Refresh consent status in case user opened Options before visiting AdvancedActivity
+        ConsentManager.requestConsent(this, () -> {
+            if (!isFinishing() && !isDestroyed()) {
+                updatePrivacyButtonVisibility(buttonPrivacySettings, consentManager);
+            }
+        });
+
+        buttonPrivacySettings.setOnClickListener(v ->
+                consentManager.showPrivacyOptionsForm(this, formError -> {
+                    if (formError != null) {
+                        Toast.makeText(
+                                this,
+                                "Unable to open privacy settings right now.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                })
+        );
+    }
+
+    private void updatePrivacyButtonVisibility(
+            MaterialButton button, ConsentManager consentManager) {
+        button.setVisibility(
+                consentManager.isPrivacyOptionsRequired() ? View.VISIBLE : View.GONE
+        );
+    }
+
 
     private void setupAutoSaveSwitch() {
 

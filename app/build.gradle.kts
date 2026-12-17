@@ -87,5 +87,9 @@ dependencies {
 
     // Google AdMob
     implementation(libs.play.services.ads)
+
+    // EU Nonsense
     implementation(libs.user.messaging.platform)
+
+
 }

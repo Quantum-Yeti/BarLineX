@@ -1,146 +1,92 @@
 package me.theoria.barlinex.domain.ads;
 
 import android.app.Activity;
+import android.content.Context;
 
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.ump.ConsentForm;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.FormError;
 import com.google.android.ump.UserMessagingPlatform;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ConsentManager {
 
-    private static boolean flowInProgress;
-    private static boolean flowComplete;
+    private static ConsentManager instance;
+    private static final AtomicBoolean isMobileAdsInitialized = new AtomicBoolean(false);
+    private final ConsentInformation consentInformation;
 
-    private static boolean adsInitializationStarted;
-    private static boolean adsInitializationFinished;
-
-    private static boolean consentUiFinished;
-
-    private static final List<Runnable> callbacks =
-            new ArrayList<>();
-
-    private ConsentManager() {}
-
-    public static void requestConsent(
-            Activity activity,
-            Runnable onComplete) {
-
-        if (flowComplete) {
-            onComplete.run();
-            return;
-        }
-
-        callbacks.add(onComplete);
-
-        if (flowInProgress) {
-            return;
-        }
-
-        flowInProgress = true;
-        consentUiFinished = false;
-        adsInitializationFinished = false;
-        adsInitializationStarted = false;
-
-        ConsentInformation information =
-                UserMessagingPlatform.getConsentInformation(activity);
-
-        ConsentRequestParameters parameters =
-                new ConsentRequestParameters.Builder().build();
-
-        information.requestConsentInfoUpdate(
-                activity,
-                parameters,
-
-                () -> {
-
-                    initializeAdsIfAllowed(activity);
-
-                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(
-                            activity,
-                            formError -> {
-
-                                consentUiFinished = true;
-
-                                initializeAdsIfAllowed(activity);
-                                completeIfReady();
-                            }
-                    );
-                },
-
-                requestError -> {
-
-                    consentUiFinished = true;
-
-                    initializeAdsIfAllowed(activity);
-                    completeIfReady();
-                }
-        );
-
-        // Immediately use previously stored consent if permitted.
-        initializeAdsIfAllowed(activity);
+    public interface OnConsentGatheringCompleteListener {
+        void consentGatheringComplete(FormError error);
     }
 
-    private static void initializeAdsIfAllowed(Activity activity) {
+    private ConsentManager(Context context) {
+        this.consentInformation = UserMessagingPlatform.getConsentInformation(context.getApplicationContext());
+    }
 
-        ConsentInformation information =
-                UserMessagingPlatform.getConsentInformation(activity);
+    public static ConsentManager getInstance(Context context) {
+        if (instance == null) {
+            instance = new ConsentManager(context);
+        }
+        return instance;
+    }
 
-        if (!information.canRequestAds()) {
-
-            if (consentUiFinished) {
-                adsInitializationFinished = true;
+    public static void requestConsent(Activity activity, Runnable onComplete) {
+        ConsentManager manager = getInstance(activity);
+        manager.gatherConsent(activity, error -> {
+            if (manager.isAdsAllowed()) {
+                initializeMobileAds(activity, onComplete);
+            } else if (onComplete != null) {
+                onComplete.run();
             }
-
-            return;
-        }
-
-        if (adsInitializationStarted) {
-            return;
-        }
-
-        adsInitializationStarted = true;
-
-        MobileAds.initialize(activity, initializationStatus -> {
-
-            adsInitializationFinished = true;
-            completeIfReady();
         });
     }
 
-    private static void completeIfReady() {
+    public static boolean canRequestAds(Context context) {
+        return getInstance(context).isAdsAllowed();
+    }
 
-        if (!consentUiFinished || !adsInitializationFinished) {
+    public boolean isAdsAllowed() {
+        return consentInformation.canRequestAds();
+    }
+
+    public boolean isPrivacyOptionsRequired() {
+        return consentInformation.getPrivacyOptionsRequirementStatus()
+                == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
+    public void gatherConsent(
+            Activity activity, OnConsentGatheringCompleteListener onConsentGatheringCompleteListener) {
+        ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
+
+        consentInformation.requestConsentInfoUpdate(
+                activity,
+                params,
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(
+                        activity,
+                        onConsentGatheringCompleteListener::consentGatheringComplete),
+                onConsentGatheringCompleteListener::consentGatheringComplete);
+    }
+
+    public void showPrivacyOptionsForm(
+            Activity activity, ConsentForm.OnConsentFormDismissedListener onConsentFormDismissedListener) {
+        UserMessagingPlatform.showPrivacyOptionsForm(activity, onConsentFormDismissedListener);
+    }
+
+    private static void initializeMobileAds(Activity activity, Runnable onComplete) {
+        if (isMobileAdsInitialized.getAndSet(true)) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
             return;
         }
-
-        flowComplete = true;
-        flowInProgress = false;
-
-        List<Runnable> pending =
-                new ArrayList<>(callbacks);
-
-        callbacks.clear();
-
-        for (Runnable callback : pending) {
-            callback.run();
-        }
-    }
-
-    public static boolean canRequestAds(Activity activity) {
-
-        return UserMessagingPlatform
-                .getConsentInformation(activity)
-                .canRequestAds();
-    }
-
-    public static ConsentInformation getConsentInformation(
-            Activity activity) {
-
-        return UserMessagingPlatform
-                .getConsentInformation(activity);
+        Context appContext = activity.getApplicationContext();
+        new Thread(() -> MobileAds.initialize(appContext, status -> {
+            if (onComplete != null) {
+                activity.runOnUiThread(onComplete);
+            }
+        })).start();
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/optionsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -46,14 +46,17 @@
 
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonPrivacyOptions"
+                android:id="@+id/buttonPrivacySettings"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Privacy Options"
-                android:textColor="#A9BDFF"
-                android:visibility="gone" />
+                android:layout_marginBottom="16dp"
+                android:text="Privacy Settings"
+                android:textColor="#FFFFFF"
+                android:visibility="gone"
+                app:cornerRadius="12dp"
+                app:strokeColor="#3A3A40" />
+
 
 
             <include layout="@layout/layout_options_about" />
