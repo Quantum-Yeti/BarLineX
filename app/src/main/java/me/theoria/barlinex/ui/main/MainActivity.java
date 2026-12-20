@@ -2,11 +2,13 @@ package me.theoria.barlinex.ui.main;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -33,6 +35,8 @@ import me.theoria.barlinex.ui.controller.BarcodeRestoreController;
 import me.theoria.barlinex.ui.controller.QrTemplateController;
 import me.theoria.barlinex.ui.history.HistoryActivity;
 import me.theoria.barlinex.ui.options.OptionsActivity;
+import me.theoria.barlinex.util.AgeSignalState;
+import me.theoria.barlinex.util.UnconstitutionalAgeVerification;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -77,6 +81,9 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<String> csvExportLauncher;
     private ActivityResultLauncher<Intent> historyLauncher;
 
+    // Unconstitutional State Age Verification
+    private UnconstitutionalAgeVerification ageVerification;
+
     // Lifecycle
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +112,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Restore barcode data passed through the Intent
         loadSavedBarcode();
+
+        // Age check
+        initializeAgeVerification();
     }
 
     @Override
@@ -434,4 +444,84 @@ public class MainActivity extends AppCompatActivity {
 
         ViewCompat.requestApplyInsets(createContent);
     }
+
+
+    private void initializeAgeVerification() {
+
+        Toast.makeText(
+                this,
+                "Age verification started",
+                Toast.LENGTH_LONG
+        ).show();
+
+        Log.d("BarLineXAge", "Starting age verification.");
+
+        AgeSignalState.startTimeout();
+
+        ageVerification = new UnconstitutionalAgeVerification(
+                getApplicationContext()
+        );
+
+        ageVerification.checkApplicableFeatures(
+                new UnconstitutionalAgeVerification.Callback() {
+
+                    @Override
+                    public void onApplicableFeaturesChecked(
+                            boolean mandatorySharingApplies) {
+
+                        Log.d("BarLineXAge",
+                                "Applicable features checked. Mandatory sharing: "
+                                        + mandatorySharingApplies);
+
+                        if (isFinishing() || isDestroyed()) {
+                            Log.d("BarLineXAge", "Activity is finishing.");
+                            AgeSignalState.setAdsAllowed(false);
+                            return;
+                        }
+
+                        Log.d("BarLineXAge", "Requesting Age Signals access.");
+
+                        ageVerification.requestAgeSignals(MainActivity.this, this);
+                    }
+
+                    @Override
+                    public void onAgeSignalsShared(
+                            Integer ageLower, Integer ageUpper) {
+
+                        Log.d("BarLineXAge",
+                                "Age Signals shared. Lower: " + ageLower
+                                        + ", Upper: " + ageUpper);
+
+                        boolean adultConfirmed =
+                                ageLower != null && ageLower >= 18;
+
+                        Log.d("BarLineXAge",
+                                "Adult confirmed: " + adultConfirmed);
+
+                        AgeSignalState.setAdsAllowed(adultConfirmed);
+                    }
+
+                    @Override
+                    public void onNotShared() {
+                        Log.d("BarLineXAge", "Age Signals: NOT_SHARED.");
+                        AgeSignalState.setAdsAllowed(false);
+                    }
+
+                    @Override
+                    public void onVerificationRequired() {
+                        Log.d("BarLineXAge",
+                                "Age Signals: VERIFICATION_REQUIRED.");
+                        AgeSignalState.setAdsAllowed(false);
+                    }
+
+                    @Override
+                    public void onError(Exception exception) {
+                        Log.e("BarLineXAge",
+                                "Age Signals error.", exception);
+                        AgeSignalState.setAdsAllowed(false);
+                    }
+                }
+        );
+    }
+
 }

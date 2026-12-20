@@ -29,6 +29,7 @@ import me.theoria.barlinex.ui.decode.DecodeActivity;
 import me.theoria.barlinex.ui.history.HistoryActivity;
 import me.theoria.barlinex.ui.main.MainActivity;
 import me.theoria.barlinex.ui.options.OptionsActivity;
+import me.theoria.barlinex.util.AgeSignalState;
 
 public class AdvancedActivity extends AppCompatActivity {
 
@@ -65,6 +66,23 @@ public class AdvancedActivity extends AppCompatActivity {
                 return;
             }
 
+            AgeSignalState.whenReady(ageSignalReadyListener);
+        });
+    }
+
+    private final Runnable ageSignalReadyListener = () -> {
+
+        runOnUiThread(() -> {
+
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            if (!AgeSignalState.areAdsAllowed()) {
+                Log.d(TAG, "Ads disabled: age requirements not satisfied.");
+                return;
+            }
+
             if (!ConsentManager.canRequestAds(this)) {
                 Log.d(TAG, "Ads unavailable: consent requirements not satisfied.");
                 return;
@@ -73,7 +91,7 @@ public class AdvancedActivity extends AppCompatActivity {
             loadInterstitialAd();
             loadBannerAd();
         });
-    }
+    };
 
     @Override
     protected void onDestroy() {
