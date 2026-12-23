@@ -23,6 +23,7 @@ import me.theoria.barlinex.data.repository.BarcodeRepository;
 import me.theoria.barlinex.domain.barcode.BarcodeGenerationResult;
 import me.theoria.barlinex.domain.barcode.BarcodeGenerator;
 import me.theoria.barlinex.domain.barcode.BarcodeStatistics;
+import me.theoria.barlinex.domain.barcode.BarcodeTextRenderer;
 import me.theoria.barlinex.domain.barcode.BarcodeValidator;
 
 public class MainViewModel extends AndroidViewModel {
@@ -227,6 +228,16 @@ public class MainViewModel extends AndroidViewModel {
                         );
 
                 Bitmap bitmap = result.getBitmap();
+
+                if (isReadableBarcodeTextEnabled()) {
+                    bitmap = BarcodeTextRenderer.addReadableText(
+                            bitmap,
+                            content,
+                            format
+                    );
+                }
+                final Bitmap generatedBitmap = bitmap;
+
                 BarcodeStatistics statistics = result.getStatistics();
 
                 // Only publish the latest requested preview.
@@ -237,7 +248,7 @@ public class MainViewModel extends AndroidViewModel {
                         return;
                     }
 
-                    barcodeImage.setValue(bitmap);
+                    barcodeImage.setValue(generatedBitmap);
                     barcodeStatistics.setValue(statistics);
                     barcodeStatus.setValue("");
 
@@ -406,6 +417,27 @@ public class MainViewModel extends AndroidViewModel {
     // Status
     public void clearBarcodeStatus() {
         barcodeStatus.setValue("");
+    }
+
+    //
+    public boolean isReadableBarcodeTextEnabled() {
+        return getApplication()
+                .getSharedPreferences(
+                        "barlinex_settings",
+                        Application.MODE_PRIVATE
+                )
+                .getBoolean("show_readable_barcode_text", false);
+    }
+
+    public void setReadableBarcodeTextEnabled(boolean enabled) {
+        getApplication()
+                .getSharedPreferences(
+                        "barlinex_settings",
+                        Application.MODE_PRIVATE
+                )
+                .edit()
+                .putBoolean("show_readable_barcode_text", enabled)
+                .apply();
     }
 
     public void clearBarcodeImage() {

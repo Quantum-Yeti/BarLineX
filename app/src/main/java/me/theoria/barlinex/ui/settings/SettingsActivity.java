@@ -1,4 +1,4 @@
-package me.theoria.barlinex.ui.options;
+package me.theoria.barlinex.ui.settings;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -24,7 +24,7 @@ import com.google.android.play.core.review.ReviewManagerFactory;
 import me.theoria.barlinex.R;
 import me.theoria.barlinex.domain.ads.ConsentManager;
 
-public class OptionsActivity extends AppCompatActivity {
+public class SettingsActivity extends AppCompatActivity {
 
     private ReviewManager reviewManager;
     private boolean reviewInProgress = false;
@@ -73,18 +73,34 @@ public class OptionsActivity extends AppCompatActivity {
         MaterialSwitch switchShowBarcodeNumbers =
                 findViewById(R.id.switchShowBarcodeNumbers);
 
-        SharedPreferences preferences =
-                getSharedPreferences("BarLineXPreferences", MODE_PRIVATE);
-
-        switchShowBarcodeNumbers.setChecked(
-                preferences.getBoolean("show_barcode_numbers", false)
+        SharedPreferences preferences = getSharedPreferences(
+                "barlinex_settings",
+                MODE_PRIVATE
         );
 
-        switchShowBarcodeNumbers.setOnCheckedChangeListener((button, checked) ->
-                preferences.edit()
-                        .putBoolean("show_barcode_numbers", checked)
-                        .apply()
+        SharedPreferences legacyPreferences = getSharedPreferences(
+                "BarLineXPreferences",
+                MODE_PRIVATE
         );
+
+        // Read the current setting, falling back to the legacy preference.
+        boolean showNumbers = preferences.getBoolean(
+                "show_readable_barcode_text",
+                legacyPreferences.getBoolean("show_barcode_numbers", false)
+        );
+
+        switchShowBarcodeNumbers.setChecked(showNumbers);
+
+        // Keep both preference locations synchronized.
+        switchShowBarcodeNumbers.setOnCheckedChangeListener((button, checked) -> {
+            preferences.edit()
+                    .putBoolean("show_readable_barcode_text", checked)
+                    .apply();
+
+            legacyPreferences.edit()
+                    .putBoolean("show_barcode_numbers", checked)
+                    .apply();
+        });
     }
 
     private void setupPrivacyOptionsButton() {

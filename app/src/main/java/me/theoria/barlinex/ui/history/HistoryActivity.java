@@ -34,7 +34,7 @@ import me.theoria.barlinex.ui.common.BottomNavigationHelper;
 import me.theoria.barlinex.ui.common.WindowsInsetHelper;
 import me.theoria.barlinex.ui.controller.BarcodeActionController;
 import me.theoria.barlinex.ui.main.MainActivity;
-import me.theoria.barlinex.ui.options.OptionsActivity;
+import me.theoria.barlinex.ui.settings.SettingsActivity;
 import me.theoria.barlinex.ui.preview.BarcodePreviewActivity;
 
 public class HistoryActivity extends AppCompatActivity {
@@ -458,7 +458,7 @@ public class HistoryActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     HistoryActivity.this,
-                    OptionsActivity.class
+                    SettingsActivity.class
             );
 
             startActivity(intent);

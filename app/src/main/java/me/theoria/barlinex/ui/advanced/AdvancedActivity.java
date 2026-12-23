@@ -28,7 +28,7 @@ import me.theoria.barlinex.ui.common.WindowsInsetHelper;
 import me.theoria.barlinex.ui.decode.DecodeActivity;
 import me.theoria.barlinex.ui.history.HistoryActivity;
 import me.theoria.barlinex.ui.main.MainActivity;
-import me.theoria.barlinex.ui.options.OptionsActivity;
+import me.theoria.barlinex.ui.settings.SettingsActivity;
 import me.theoria.barlinex.util.AgeSignalState;
 
 public class AdvancedActivity extends AppCompatActivity {
@@ -127,7 +127,7 @@ public class AdvancedActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     AdvancedActivity.this,
-                    OptionsActivity.class
+                    SettingsActivity.class
             );
 
             startActivity(intent);

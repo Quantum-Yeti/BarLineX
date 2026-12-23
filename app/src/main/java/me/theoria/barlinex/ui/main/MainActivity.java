@@ -30,7 +30,7 @@ import me.theoria.barlinex.ui.controller.BarcodePreviewController;
 import me.theoria.barlinex.ui.controller.BarcodeRestoreController;
 import me.theoria.barlinex.ui.controller.QrTemplateController;
 import me.theoria.barlinex.ui.history.HistoryActivity;
-import me.theoria.barlinex.ui.options.OptionsActivity;
+import me.theoria.barlinex.ui.settings.SettingsActivity;
 import me.theoria.barlinex.util.AgeVerificationCoordinator;
 
 public class MainActivity extends AppCompatActivity {
@@ -465,7 +465,7 @@ public class MainActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     MainActivity.this,
-                    OptionsActivity.class
+                    SettingsActivity.class
             );
 
             startActivity(intent);

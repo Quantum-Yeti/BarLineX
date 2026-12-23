@@ -39,10 +39,8 @@ public class KeyboardVisibilityHelper {
                     WindowInsetsCompat.Type.ime()
             );
 
-            // Hide the preview and bottom dock while typing.
-            previewSection.setVisibility(
-                    keyboardVisible ? View.GONE : View.VISIBLE
-            );
+            // Keep the live preview while typing.
+            previewSection.setVisibility(View.VISIBLE);
 
             bottomDock.setVisibility(
                     keyboardVisible ? View.GONE : View.VISIBLE

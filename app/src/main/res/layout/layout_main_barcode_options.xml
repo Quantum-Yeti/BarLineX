@@ -215,7 +215,7 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- SAVE AND CLEAR ACTIONS -->
+    <!-- SAVE, CLEAR, AND MORE ACTIONS -->
     <LinearLayout
         android:id="@+id/barcodeActionBar"
         android:layout_width="match_parent"
@@ -228,14 +228,14 @@
             android:id="@+id/buttonSaveBarcodeToDB"
             android:layout_width="0dp"
             android:layout_height="54dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Save Barcode"
+            android:text="@string/save"
             android:textAllCaps="false"
             android:textColor="#121212"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             app:backgroundTint="#A9BDFF"
             app:cornerRadius="12dp"
@@ -249,20 +249,62 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="54dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Clear"
+            android:text="@string/clear"
             android:textAllCaps="false"
             android:textColor="#F5F5F5"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_clear"
             app:iconGravity="textStart"
             app:iconTint="#F5F5F5"
             app:strokeColor="#454550" />
+
+        <!-- MORE ACTIONS -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/buttonMoreActions"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="#292F43"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#424C6A"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_more"
+                    app:tint="#A9BDFF" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/more"
+                    android:textColor="#DCE4FF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 

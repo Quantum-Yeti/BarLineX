@@ -65,7 +65,7 @@
             <!-- Live Barcode Preview -->
             <include
                 android:id="@+id/mainBarcodePreview"
-                layout="@layout/layout_main_barcode_preview"
+                layout="@layout/layout_main_barcode_live_preview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp" />

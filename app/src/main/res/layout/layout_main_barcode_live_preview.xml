@@ -143,47 +143,6 @@
             android:layout_marginTop="18dp"
             android:background="#303036" />
 
-        <!-- More Actions -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/buttonMoreActions"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="14dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            app:cardBackgroundColor="#292F43"
-            app:cardCornerRadius="13dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#424C6A"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_more"
-                    android:tint="#A9BDFF" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:text="More actions"
-                    android:textColor="#DCE4FF"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>
