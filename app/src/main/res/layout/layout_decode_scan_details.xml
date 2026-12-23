@@ -5,16 +5,242 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <include layout="@layout/layout_decode_barcode_information" />
+    <!-- Summary -->
+    <TextView
+        android:id="@+id/textDecodedLength"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_barcode_details"
+        android:padding="13dp"
+        android:textColor="#A9BDFF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
 
-    <include layout="@layout/layout_decode_content_analysis" />
+    <!-- General statistics -->
+    <LinearLayout
+        android:id="@+id/sectionGeneralStatistics"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:orientation="vertical" />
 
-    <include layout="@layout/layout_decode_technical_properties" />
+    <!-- Character analysis -->
+    <LinearLayout
+        android:id="@+id/sectionCharacterAnalysis"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="vertical" />
 
-    <include layout="@layout/layout_decode_data_interpretation" />
+    <!-- Character composition chart -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Character Composition"
+        android:textColor="#F5F5F7"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 
-    <include layout="@layout/layout_decode_validation" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="Distribution of character types"
+        android:textColor="#92929B"
+        android:textSize="12sp" />
 
-    <include layout="@layout/layout_decode_raw_data" />
+    <FrameLayout
+        android:id="@+id/chartCharacterComposition"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="12dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="18dp"
+        android:background="#303035" />
+
+    <!-- Character frequency chart -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="Character Frequency"
+        android:textColor="#F5F5F7"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="Most frequently occurring characters"
+        android:textColor="#92929B"
+        android:textSize="12sp" />
+
+    <FrameLayout
+        android:id="@+id/chartCharacterFrequency"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:layout_marginTop="12dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="18dp"
+        android:background="#303035" />
+
+    <!-- Character position chart -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="Character Position Map"
+        android:textColor="#F5F5F7"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="Visual sequence of characters in the barcode"
+        android:textColor="#92929B"
+        android:textSize="12sp" />
+
+    <FrameLayout
+        android:id="@+id/chartCharacterPosition"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:minHeight="80dp" />
+
+    <!-- Content analysis -->
+    <LinearLayout
+        android:id="@+id/sectionContentAnalysis"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:orientation="vertical" />
+
+    <!-- Encoding details are scan-derived, not generation-derived -->
+    <LinearLayout
+        android:id="@+id/sectionEncodingDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="vertical" />
+
+    <!-- Generation statistics are intentionally not shown for scans -->
+    <LinearLayout
+        android:id="@+id/sectionGenerationDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:orientation="vertical" />
+
+    <!-- Scan-specific information -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Scan Details"
+        android:textColor="#F5F5F7"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/textDecodedType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textDecodedCheckDigit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textDecodedTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#92929B"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/textTechnicalFormat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textTechnicalErrorCorrection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textTechnicalSymbology"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textTechnicalByteSegments"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textTechnicalStructuredAppend"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textDataInterpretation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textValidationStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="#C4C4CE"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/textRawData"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_barcode_details"
+        android:padding="12dp"
+        android:textColor="#E0E0E6"
+        android:textSize="13sp"
+        android:textIsSelectable="true" />
 
 </LinearLayout>

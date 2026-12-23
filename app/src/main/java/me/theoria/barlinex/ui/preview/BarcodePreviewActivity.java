@@ -21,7 +21,9 @@ import java.util.Locale;
 import me.theoria.barlinex.R;
 import me.theoria.barlinex.domain.barcode.BarcodeContentAnalyzer;
 import me.theoria.barlinex.domain.barcode.BarcodeStatistics;
+import me.theoria.barlinex.ui.common.BarcodeContentLinkHelper;
 import me.theoria.barlinex.ui.controller.BarcodeActionController;
+import me.theoria.barlinex.ui.history.BarcodeHistoryAdapter;
 import me.theoria.barlinex.ui.main.MainViewModel;
 import me.theoria.barlinex.ui.preview.chart.BarcodeCharacterCharts.CharacterCompositionChart;
 import me.theoria.barlinex.ui.preview.chart.BarcodeCharacterCharts.CharacterFrequencyChart;
@@ -319,7 +321,13 @@ public class BarcodePreviewActivity extends AppCompatActivity {
         currentBarcodeContent = barcodeContent;
 
         barcodeNameTextView.setText(barcodeName);
+
         barcodeContentTextView.setText(barcodeContent);
+
+        BarcodeContentLinkHelper.makeClickable(
+                this,
+                barcodeContentTextView
+        );
 
         barcodeFormatTextView.setText(
                 formatBarcodeDisplayName(barcodeFormat)

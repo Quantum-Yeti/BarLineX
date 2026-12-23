@@ -164,6 +164,7 @@ public class DecodeResult {
             return "Empty content";
         }
 
+        // Explicitly encoded content types
         if (value.startsWith("WIFI:")) {
             return "Wi-Fi network information";
         }
@@ -174,7 +175,8 @@ public class DecodeResult {
             return "Contact information";
         }
 
-        if (value.startsWith("mailto:")) {
+        if (value.startsWith("mailto:")
+                || android.util.Patterns.EMAIL_ADDRESS.matcher(value).matches()) {
             return "Email address";
         }
 
@@ -195,12 +197,22 @@ public class DecodeResult {
             return "Web address";
         }
 
-        if (android.util.Patterns.EMAIL_ADDRESS.matcher(value).matches()) {
-            return "Email address";
+        // Product barcodes contain identifiers, not inferred phone numbers
+        if (isProductBarcode()) {
+            return "Product identifier";
         }
 
-        if (android.util.Patterns.PHONE.matcher(value).matches()) {
-            return "Telephone number";
+        if (format == BarcodeFormat.ITF
+                || format == BarcodeFormat.CODE_128
+                || format == BarcodeFormat.CODE_39
+                || format == BarcodeFormat.CODABAR
+                || format == BarcodeFormat.RSS_14
+                || format == BarcodeFormat.RSS_EXPANDED) {
+            return "Encoded data";
+        }
+
+        if (value.matches("[0-9]+")) {
+            return "Numeric content";
         }
 
         return "Plain text";

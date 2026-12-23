@@ -9,6 +9,9 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,6 +30,8 @@ import java.text.DateFormat;
 import java.util.Date;
 
 import me.theoria.barlinex.R;
+import me.theoria.barlinex.domain.barcode.BarcodeContentAnalyzer;
+import me.theoria.barlinex.domain.barcode.BarcodeStatistics;
 import me.theoria.barlinex.domain.barcode.BarcodeValidator;
 import me.theoria.barlinex.ui.advanced.AdvancedActivity;
 import me.theoria.barlinex.ui.common.BottomNavigationHelper;
@@ -35,6 +40,8 @@ import me.theoria.barlinex.ui.common.ZoomControlsController;
 import me.theoria.barlinex.ui.controller.BarcodeDecoderController;
 import me.theoria.barlinex.ui.history.HistoryActivity;
 import me.theoria.barlinex.ui.main.MainActivity;
+import me.theoria.barlinex.ui.preview.BarcodeStatisticsRenderer;
+import me.theoria.barlinex.ui.preview.chart.BarcodeCharacterCharts;
 import me.theoria.barlinex.ui.scanner.ScannerOverlay;
 
 public class DecodeActivity extends AppCompatActivity {
@@ -81,6 +88,26 @@ public class DecodeActivity extends AppCompatActivity {
     private ZoomControlsController zoomControlsController;
     private ActivityResultLauncher<String> cameraPermissionLauncher;
 
+    // Statistics containers
+    private LinearLayout generalStatisticsContainer;
+    private LinearLayout characterAnalysisContainer;
+    private LinearLayout contentAnalysisContainer;
+    private LinearLayout encodingDetailsContainer;
+    private LinearLayout generationDetailsContainer;
+
+    // Character chart containers
+    private FrameLayout characterCompositionContainer;
+    private FrameLayout characterFrequencyContainer;
+    private FrameLayout characterPositionContainer;
+
+    // Character charts
+    private BarcodeCharacterCharts.CharacterCompositionChart characterCompositionChart;
+    private BarcodeCharacterCharts.CharacterFrequencyChart characterFrequencyChart;
+    private BarcodeCharacterCharts.CharacterPositionChart characterPositionChart;
+
+    // Statistics renderer
+    private BarcodeStatisticsRenderer statisticsRenderer;
+
     private boolean isScanning = false;
 
     // Expandable sections: header, content, arrow, initially expanded
@@ -121,7 +148,8 @@ public class DecodeActivity extends AppCompatActivity {
         );
 
         initializeViews();
-        setupExpandableSections();
+        initializeStatisticsRenderer();
+        initializeCharts();
         initializeViewModel();
         registerCameraPermissionLauncher();
         initializeDecoder();
@@ -144,6 +172,30 @@ public class DecodeActivity extends AppCompatActivity {
         decodeResultPanel = findViewById(R.id.decodeResultPanel);
         scannerOverlay = findViewById(R.id.scannerOverlay);
         bottomNavigation = findViewById(R.id.bottomNavigation);
+
+        generalStatisticsContainer =
+                findViewById(R.id.sectionGeneralStatistics);
+
+        characterAnalysisContainer =
+                findViewById(R.id.sectionCharacterAnalysis);
+
+        contentAnalysisContainer =
+                findViewById(R.id.sectionContentAnalysis);
+
+        encodingDetailsContainer =
+                findViewById(R.id.sectionEncodingDetails);
+
+        generationDetailsContainer =
+                findViewById(R.id.sectionGenerationDetails);
+
+        characterCompositionContainer =
+                findViewById(R.id.chartCharacterComposition);
+
+        characterFrequencyContainer =
+                findViewById(R.id.chartCharacterFrequency);
+
+        characterPositionContainer =
+                findViewById(R.id.chartCharacterPosition);
 
         initializeBarcodeInformationViews();
         initializeAnalysisViews();
@@ -183,17 +235,77 @@ public class DecodeActivity extends AppCompatActivity {
         textRawData = findViewById(R.id.textRawData);
     }
 
-    // Expandable sections
-    private void setupExpandableSections() {
-        for (int[] section : expandableSections) {
-            setupExpandableSection(
-                    section[0],
-                    section[1],
-                    section[2],
-                    section[3] == 1
-            );
-        }
+    // Statistics
+    private void initializeStatisticsRenderer() {
+
+        statisticsRenderer = new BarcodeStatisticsRenderer(
+                this,
+                generalStatisticsContainer,
+                characterAnalysisContainer,
+                contentAnalysisContainer,
+                encodingDetailsContainer,
+                generationDetailsContainer
+        );
     }
+
+    private void initializeCharts() {
+
+        characterCompositionChart =
+                new BarcodeCharacterCharts.CharacterCompositionChart(this);
+
+        characterFrequencyChart =
+                new BarcodeCharacterCharts.CharacterFrequencyChart(this);
+
+        characterPositionChart =
+                new BarcodeCharacterCharts.CharacterPositionChart(this);
+
+        attachChart(
+                characterCompositionContainer,
+                characterCompositionChart,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        attachChart(
+                characterFrequencyContainer,
+                characterFrequencyChart,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        attachChart(
+                characterPositionContainer,
+                characterPositionChart,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+    }
+
+    private void attachChart(
+            FrameLayout container,
+            View chart,
+            int chartHeight
+    ) {
+
+        container.removeAllViews();
+
+        container.addView(
+                chart,
+                new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        chartHeight
+                )
+        );
+    }
+
+    private void renderCharacterCharts(String content) {
+
+        BarcodeContentAnalyzer.CharacterAnalysis analysis =
+                BarcodeContentAnalyzer.analyze(content);
+
+        characterCompositionChart.setData(analysis);
+        characterFrequencyChart.setData(analysis);
+        characterPositionChart.setData(analysis);
+    }
+
+
 
     private void setupExpandableSection(
             int headerId,
@@ -224,28 +336,6 @@ public class DecodeActivity extends AppCompatActivity {
     ) {
         content.setVisibility(expanded ? View.VISIBLE : View.GONE);
         arrow.setRotation(expanded ? 180f : 0f);
-    }
-
-    private void resetExpandableSections() {
-        for (int[] section : expandableSections) {
-            collapseSection(
-                    section[1],
-                    section[2],
-                    section[3] == 1
-            );
-        }
-    }
-
-    private void collapseSection(
-            int contentId,
-            int arrowId,
-            boolean expanded
-    ) {
-        setSectionState(
-                findViewById(contentId),
-                findViewById(arrowId),
-                expanded
-        );
     }
 
     // ViewModel
@@ -349,16 +439,125 @@ public class DecodeActivity extends AppCompatActivity {
 
     // Barcode result display
     private void displayBarcodeDetails(DecodeResult result) {
+
         String content = result.getContent();
         BarcodeFormat format = result.getFormat();
-        String formattedType = format.toString().replace("_", " ");
 
-        resetExpandableSections();
+        // Main result
+        textDecodedFormat.setText(
+                format.toString().replace("_", " ")
+        );
 
-        displayBasicInformation(result, content, format);
-        displayContentAnalysis(result);
-        displayTechnicalProperties(result, formattedType);
-        displayInterpretation(result, content);
+        textDecodedContent.setText(content);
+
+        // Scan-specific information
+        textDecodedType.setText(
+                "Barcode type: "
+                        + (result.isTwoDimensional() ? "2D" : "Linear")
+        );
+
+        textDecodedLength.setText(
+                result.getCharacterCount()
+                        + " characters • "
+                        + result.getByteCount()
+                        + " bytes"
+        );
+
+        String checkDigitStatus = result.isProductBarcode()
+                ? BarcodeValidator.getCheckDigitStatus(content, format)
+                : "Not applicable";
+
+        textDecodedCheckDigit.setText(
+                "Check digit: " + checkDigitStatus
+        );
+
+        String scanTime = DateFormat.getDateTimeInstance(
+                DateFormat.MEDIUM,
+                DateFormat.SHORT
+        ).format(new Date(result.getScannedAt()));
+
+        textDecodedTime.setText("Scanned: " + scanTime);
+
+        // Technical properties from the actual scan
+        textTechnicalFormat.setText(
+                "Format: " + format.toString().replace("_", " ")
+        );
+
+        String errorCorrection = result.getErrorCorrectionLevel();
+
+        textTechnicalErrorCorrection.setText(
+                "Error correction: "
+                        + (errorCorrection == null
+                        ? "Not available"
+                        : errorCorrection)
+        );
+
+        String symbologyIdentifier = result.getSymbologyIdentifier();
+
+        textTechnicalSymbology.setText(
+                "Symbology identifier: "
+                        + (symbologyIdentifier == null
+                        ? "Not available"
+                        : symbologyIdentifier)
+        );
+
+        textTechnicalByteSegments.setText(
+                "Byte segments: "
+                        + result.getByteSegmentCount()
+                        + " ("
+                        + result.getByteSegmentSize()
+                        + " bytes)"
+        );
+
+        if (result.hasStructuredAppend()) {
+
+            String sequence = result.getStructuredAppendSequence();
+            String parity = result.getStructuredAppendParity();
+
+            textTechnicalStructuredAppend.setText(
+                    "Structured append: Detected"
+                            + "\nSequence: "
+                            + (sequence == null ? "Unknown" : sequence)
+                            + "\nParity: "
+                            + (parity == null ? "Unknown" : parity)
+            );
+
+        } else {
+
+            textTechnicalStructuredAppend.setText(
+                    "Structured append: Not detected"
+            );
+        }
+
+        textDataInterpretation.setText(
+                "Interpretation: " + result.getInterpretation()
+        );
+
+        textValidationStatus.setText(
+                "Validation: " + result.getValidationStatus()
+        );
+
+        textRawData.setText(content);
+
+        // Preview-style statistics based on decoded content.
+        BarcodeStatistics statistics = BarcodeStatistics.analyze(
+                content,
+                format,
+                0,
+                0,
+                null,
+                0,
+                result.getScannedAt()
+        );
+
+        statisticsRenderer.render(statistics);
+
+        // These sections describe generated symbols, not scanned symbols.
+        encodingDetailsContainer.setVisibility(View.GONE);
+        generationDetailsContainer.setVisibility(View.GONE);
+
+        // Preview-style character charts
+        renderCharacterCharts(content);
     }
 
     private void displayBasicInformation(

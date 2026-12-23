@@ -215,23 +215,55 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- SAVE ACTION -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonSaveBarcodeToDB"
+    <!-- SAVE AND CLEAR ACTIONS -->
+    <LinearLayout
+        android:id="@+id/barcodeActionBar"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="Save Barcode"
-        android:textAllCaps="false"
-        android:textColor="#121212"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        app:backgroundTint="#A9BDFF"
-        app:cornerRadius="12dp"
-        app:icon="@drawable/ic_save"
-        app:iconGravity="textStart"
-        app:iconTint="#121212" />
+        android:orientation="horizontal">
+
+        <!-- SAVE BARCODE -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSaveBarcodeToDB"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Save Barcode"
+            android:textAllCaps="false"
+            android:textColor="#121212"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#A9BDFF"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_save"
+            app:iconGravity="textStart"
+            app:iconTint="#121212" />
+
+        <!-- CLEAR -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonClearBarcode"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Clear"
+            android:textAllCaps="false"
+            android:textColor="#F5F5F5"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_clear"
+            app:iconGravity="textStart"
+            app:iconTint="#F5F5F5"
+            app:strokeColor="#454550" />
+
+    </LinearLayout>
 
 </LinearLayout>

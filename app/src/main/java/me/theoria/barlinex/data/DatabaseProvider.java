@@ -21,6 +21,7 @@ public final class DatabaseProvider {
                             BarcodeDatabase.class,
                             "barlinex_database"
                     )
+                            .addMigrations(BarcodeDatabase.MIGRATION_5_6)
                             .build();
                 }
             }

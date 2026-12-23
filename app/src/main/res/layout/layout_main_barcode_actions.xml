@@ -35,7 +35,7 @@
             app:iconTint="#121212" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonExportBarcode"
+            android:id="@+id/buttonClearBarcode"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="52dp"
@@ -43,7 +43,7 @@
             android:layout_weight="1"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Export"
+            android:text="Clear"
             android:textAllCaps="false"
             android:textColor="#F5F5F5"
             android:textSize="14sp"

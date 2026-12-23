@@ -11,11 +11,11 @@ import com.google.android.play.agesignals.ApplicableAgeFeaturesRequest;
 import com.google.android.play.agesignals.model.AgeSignalsStatus;
 import com.google.android.play.agesignals.model.ApplicableAgeFeature;
 
-public class UnconstitutionalAgeVerification {
+public class AgeVerification {
 
     private final AgeSignalsManager ageSignalsManager;
 
-    public UnconstitutionalAgeVerification(Context context) {
+    public AgeVerification(Context context) {
         ageSignalsManager = AgeSignalsManagerFactory.create(
                 context.getApplicationContext()
         );

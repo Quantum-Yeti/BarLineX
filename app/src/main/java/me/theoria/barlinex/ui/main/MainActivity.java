@@ -2,23 +2,18 @@ package me.theoria.barlinex.ui.main;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
@@ -26,6 +21,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import me.theoria.barlinex.R;
 import me.theoria.barlinex.ui.advanced.AdvancedActivity;
 import me.theoria.barlinex.ui.common.BottomNavigationHelper;
+import me.theoria.barlinex.ui.common.KeyboardVisibilityHelper;
 import me.theoria.barlinex.ui.common.SplashScreenHelper;
 import me.theoria.barlinex.ui.common.WindowsInsetHelper;
 import me.theoria.barlinex.ui.controller.BarcodeActionController;
@@ -35,91 +31,114 @@ import me.theoria.barlinex.ui.controller.BarcodeRestoreController;
 import me.theoria.barlinex.ui.controller.QrTemplateController;
 import me.theoria.barlinex.ui.history.HistoryActivity;
 import me.theoria.barlinex.ui.options.OptionsActivity;
-import me.theoria.barlinex.util.AgeSignalState;
-import me.theoria.barlinex.util.UnconstitutionalAgeVerification;
+import me.theoria.barlinex.util.AgeVerificationCoordinator;
 
 public class MainActivity extends AppCompatActivity {
 
     public static final String EXTRA_SELECTED_TAB = "selected_tab";
 
-    // Views
+    // Barcode input fields.
     private EditText inputName;
     private EditText inputContent;
-
     private TextInputLayout contentInputLayout;
 
+    // Barcode action buttons.
     private MaterialButton buttonSaveBarcode;
+    private MaterialButton buttonClearBarcode;
 
+    // Barcode preview views.
     private ImageView imagePreview;
-
     private View previewPlaceholder;
     private TextView textPlaceholder;
-
     private TextView textPreviewFormat;
     private TextView textPreviewContent;
     private TextView textPreviewInfo;
 
+    // Main screen layout sections.
     private View previewSection;
     private View bottomDock;
     private ScrollView createContent;
 
+    // Main navigation.
     private BottomNavigationView bottomNavigation;
 
+    // QR code content type controls.
     private View qrContentTypeSection;
     private MaterialAutoCompleteTextView qrContentTypeDropdown;
 
-    // ViewModel
+    // Main screen state.
     private MainViewModel mainViewModel;
 
-    // Controllers
+    // Barcode functionality controllers.
     private BarcodeInputController inputController;
     private BarcodePreviewController previewController;
     private BarcodeActionController actionController;
     private BarcodeRestoreController restoreController;
 
-    // Activity result launchers
+    // Activity result launchers.
     private ActivityResultLauncher<String> csvExportLauncher;
     private ActivityResultLauncher<Intent> historyLauncher;
 
-    // Unconstitutional State Age Verification
-    private UnconstitutionalAgeVerification ageVerification;
-
-    // Lifecycle
+    // Activity lifecycle.
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Install and display the application splash screen.
         SplashScreenHelper.install(this);
 
+        // Inflate the main screen layout.
         setContentView(R.layout.activity_main);
 
-        // Initialize views and dependencies
+        // Bind views and apply system window insets.
         initializeViews();
         initializeWindowInsets();
-        setupKeyboardHandling();
+
+        // Adjust the preview and bottom dock when the keyboard opens or closes.
+        new KeyboardVisibilityHelper(
+                createContent,
+                previewSection,
+                bottomDock
+        ).setup();
+
+        // Initialize screen state, activity results, and barcode controllers.
         initializeViewModel();
         initializeLaunchers();
         initializeControllers();
 
-        // Set up input and barcode functionality
+        // Set up input listeners, navigation, and barcode actions.
         setupInputHandling();
         setupSettingsNavigation();
         setupBarcodeActions();
         setupBottomNavigation();
 
-        // Initialize the barcode preview
+        // Initialize the barcode preview labels.
         previewController.updatePreviewLabels();
 
-        // Restore barcode data passed through the Intent
+        // Restore barcode data if the Activity was launched with barcode details.
         loadSavedBarcode();
 
-        // Age check
-        initializeAgeVerification();
+        // Initialize age verification and ad eligibility.
+        new AgeVerificationCoordinator(this).initialize();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (bottomDock != null) {
+            bottomDock.setVisibility(View.VISIBLE);
+        }
+
+        if (previewSection != null) {
+            previewSection.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
     protected void onDestroy() {
 
+        // Release input controller resources and listeners.
         if (inputController != null) {
             inputController.cleanup();
         }
@@ -127,7 +146,11 @@ public class MainActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
-    // Initialization
+    // View initialization.
+
+    /**
+     * Binds the main screen views to their corresponding layout resources.
+     */
     private void initializeViews() {
 
         inputName = findViewById(R.id.barcodeUserName);
@@ -135,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
         contentInputLayout = findViewById(R.id.barcodeUserContentLayout);
 
         buttonSaveBarcode = findViewById(R.id.buttonSaveBarcodeToDB);
-        MaterialButton buttonExportBarcode = findViewById(R.id.buttonExportBarcode);
+        buttonClearBarcode = findViewById(R.id.buttonClearBarcode);
 
         imagePreview = findViewById(R.id.imagePreview);
 
@@ -156,6 +179,9 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigation = findViewById(R.id.bottomNavigation);
     }
 
+    /**
+     * Applies system bar insets to the main screen layout.
+     */
     private void initializeWindowInsets() {
 
         WindowsInsetHelper.applySystemBarInsets(
@@ -163,16 +189,23 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
+    /**
+     * Initializes the Activity's ViewModel.
+     */
     private void initializeViewModel() {
 
         mainViewModel = new ViewModelProvider(this)
                 .get(MainViewModel.class);
     }
 
+    /**
+     * Initializes the barcode controllers and connects their dependencies.
+     */
     private void initializeControllers() {
 
         initializeInputController();
 
+        // Configure QR content templates using the input controller.
         QrTemplateController qrTemplateController = new QrTemplateController(
                 qrContentTypeSection,
                 qrContentTypeDropdown,
@@ -181,6 +214,7 @@ public class MainActivity extends AppCompatActivity {
                 inputController
         );
 
+        // Handle restoring barcode data from saved entries or incoming Intents.
         restoreController = new BarcodeRestoreController(
                 mainViewModel,
                 inputController,
@@ -192,6 +226,9 @@ public class MainActivity extends AppCompatActivity {
         initializeActionController();
     }
 
+    /**
+     * Initializes barcode input handling and format selection.
+     */
     private void initializeInputController() {
 
         inputController = new BarcodeInputController(
@@ -204,11 +241,15 @@ public class MainActivity extends AppCompatActivity {
                 qrContentTypeDropdown
         );
 
+        // Refresh the preview immediately when the barcode format changes.
         inputController.setOnBarcodeFormatChangedListener(
                 format -> inputController.refreshPreviewNow()
         );
     }
 
+    /**
+     * Initializes barcode preview rendering and observation.
+     */
     private void initializePreviewController() {
 
         previewController = new BarcodePreviewController(
@@ -222,9 +263,13 @@ public class MainActivity extends AppCompatActivity {
                 textPreviewInfo
         );
 
+        // Observe barcode state changes using the Activity lifecycle.
         previewController.observeBarcode(this);
     }
 
+    /**
+     * Initializes barcode actions and connects the history and export callbacks.
+     */
     private void initializeActionController() {
 
         actionController = new BarcodeActionController(
@@ -236,7 +281,11 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    // Input handling
+    // Input handling.
+
+    /**
+     * Registers text watchers for barcode input and preview updates.
+     */
     private void setupInputHandling() {
 
         inputController.setupTextWatchers(
@@ -245,78 +294,59 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    // Barcode actions
-    // Barcode actions
+    // Barcode actions.
+
+    /**
+     * Connects the save, clear, and more-actions buttons.
+     */
     private void setupBarcodeActions() {
 
+        // Save the current barcode through the action controller.
         buttonSaveBarcode.setOnClickListener(
                 view -> actionController.saveBarcode()
         );
 
-        /*
-        buttonExportBarcode.setOnClickListener(
-                view -> actionController.showExportMenu()
-        );
-        */
+        // Clear the barcode name and content fields.
+        buttonClearBarcode.setOnClickListener(view -> {
+            inputName.setText("");
+            inputContent.setText("");
+        });
 
+        // Open the barcode actions bottom sheet.
         findViewById(R.id.buttonMoreActions).setOnClickListener(
                 view -> showBarcodeActionsSheet()
         );
     }
 
-    // Barcode actions bottom sheet
+    /**
+     * Displays the bottom sheet containing additional barcode actions.
+     */
     private void showBarcodeActionsSheet() {
 
-        BottomSheetDialog dialog = new BottomSheetDialog(this);
-
-        View sheetView = getLayoutInflater().inflate(
-                R.layout.layout_main_bottom_sheet_barcode_actions,
-                findViewById(android.R.id.content),
-                false
-        );
-
-        dialog.setContentView(sheetView);
-
-        // Share
-        sheetView.findViewById(R.id.buttonShare).setOnClickListener(view -> {
-            dialog.dismiss();
-            actionController.shareBarcodeImage();
-        });
-
-        // Customize
-        sheetView.findViewById(R.id.buttonCustomizeBarcode).setOnClickListener(view -> {
-            dialog.dismiss();
-            actionController.customizeBarcode();
-        });
-
-        // Print
-        sheetView.findViewById(R.id.buttonPrintText).setOnClickListener(view -> {
-            dialog.dismiss();
-            actionController.printBarcodeImage();
-        });
-
-        // Expand
-        sheetView.findViewById(R.id.buttonEnlarge).setOnClickListener(view -> {
-            dialog.dismiss();
-            actionController.openEnlargedPreview();
-        });
-
-        dialog.show();
+        new BarcodeActionsBottomSheet(this, actionController).show();
     }
 
-    // Activity result launchers
+    // Activity result launchers.
+
+    /**
+     * Registers the Activity result launchers used by the main screen.
+     */
     private void initializeLaunchers() {
 
         registerHistoryLauncher();
         registerCsvExportLauncher();
     }
 
+    /**
+     * Handles results returned from the barcode history Activity.
+     */
     private void registerHistoryLauncher() {
 
         historyLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
 
+                    // Ignore canceled results or missing result data.
                     if (result.getResultCode() != RESULT_OK
                             || result.getData() == null) {
                         return;
@@ -324,6 +354,7 @@ public class MainActivity extends AppCompatActivity {
 
                     Intent data = result.getData();
 
+                    // Restore the previously selected navigation tab.
                     int selectedTab = data.getIntExtra(
                             EXTRA_SELECTED_TAB,
                             R.id.nav_create
@@ -334,7 +365,7 @@ public class MainActivity extends AppCompatActivity {
                             BarcodeActionController.EXTRA_BARCODE_CONTENT
                     )) {
 
-                        // Focus on the barcode name field after restoring data.
+                        // Focus the barcode name field and move the cursor to the end.
                         inputName.post(() -> {
                             inputName.requestFocus();
                             inputName.setSelection(inputName.getText().length());
@@ -343,17 +374,22 @@ public class MainActivity extends AppCompatActivity {
                         loadSavedBarcode(data);
                     }
 
+                    // Return to the requested navigation tab.
                     bottomNavigation.setSelectedItemId(selectedTab);
                 }
         );
     }
 
+    /**
+     * Registers the CSV file creation launcher.
+     */
     private void registerCsvExportLauncher() {
 
         csvExportLauncher = registerForActivityResult(
                 new ActivityResultContracts.CreateDocument("text/csv"),
                 uri -> {
 
+                    // Write the CSV file when a destination has been selected.
                     if (uri != null && actionController != null) {
                         actionController.writeBarcodeCsv(uri);
                     }
@@ -361,12 +397,19 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    // Saved barcode handling
+    // Saved barcode handling.
+
+    /**
+     * Restores barcode data from the Activity's launch Intent.
+     */
     private void loadSavedBarcode() {
 
         loadSavedBarcode(getIntent());
     }
 
+    /**
+     * Restores barcode data from the provided Intent.
+     */
     private void loadSavedBarcode(Intent intent) {
 
         if (restoreController != null) {
@@ -374,7 +417,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Navigation
+    // Navigation.
+
+    /**
+     * Configures the main bottom navigation destinations.
+     */
     private void setupBottomNavigation() {
 
         BottomNavigationHelper.setup(
@@ -390,6 +437,7 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onAdvancedSelected() {
 
+                        // Open the advanced barcode tools screen.
                         startActivity(
                                 new Intent(
                                         MainActivity.this,
@@ -400,12 +448,17 @@ public class MainActivity extends AppCompatActivity {
 
                     @Override
                     public void onHistorySelected() {
+
+                        // Open barcode history.
                         openHistory();
                     }
                 }
         );
     }
 
+    /**
+     * Opens the application settings screen.
+     */
     private void setupSettingsNavigation() {
 
         findViewById(R.id.buttonSettings).setOnClickListener(view -> {
@@ -419,109 +472,13 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Launches barcode history using the registered Activity result launcher.
+     */
     private void openHistory() {
 
         historyLauncher.launch(
                 new Intent(this, HistoryActivity.class)
         );
     }
-
-    private void setupKeyboardHandling() {
-        ViewCompat.setOnApplyWindowInsetsListener(createContent, (view, insets) -> {
-            boolean keyboardVisible =
-                    insets.isVisible(WindowInsetsCompat.Type.ime());
-
-            previewSection.setVisibility(
-                    keyboardVisible ? View.GONE : View.VISIBLE
-            );
-
-            bottomDock.setVisibility(
-                    keyboardVisible ? View.GONE : View.VISIBLE
-            );
-
-            return insets;
-        });
-
-        ViewCompat.requestApplyInsets(createContent);
-    }
-
-
-    private void initializeAgeVerification() {
-
-        Toast.makeText(
-                this,
-                "Age verification started",
-                Toast.LENGTH_LONG
-        ).show();
-
-        Log.d("BarLineXAge", "Starting age verification.");
-
-        AgeSignalState.startTimeout();
-
-        ageVerification = new UnconstitutionalAgeVerification(
-                getApplicationContext()
-        );
-
-        ageVerification.checkApplicableFeatures(
-                new UnconstitutionalAgeVerification.Callback() {
-
-                    @Override
-                    public void onApplicableFeaturesChecked(
-                            boolean mandatorySharingApplies) {
-
-                        Log.d("BarLineXAge",
-                                "Applicable features checked. Mandatory sharing: "
-                                        + mandatorySharingApplies);
-
-                        if (isFinishing() || isDestroyed()) {
-                            Log.d("BarLineXAge", "Activity is finishing.");
-                            AgeSignalState.setAdsAllowed(false);
-                            return;
-                        }
-
-                        Log.d("BarLineXAge", "Requesting Age Signals access.");
-
-                        ageVerification.requestAgeSignals(MainActivity.this, this);
-                    }
-
-                    @Override
-                    public void onAgeSignalsShared(
-                            Integer ageLower, Integer ageUpper) {
-
-                        Log.d("BarLineXAge",
-                                "Age Signals shared. Lower: " + ageLower
-                                        + ", Upper: " + ageUpper);
-
-                        boolean adultConfirmed =
-                                ageLower != null && ageLower >= 18;
-
-                        Log.d("BarLineXAge",
-                                "Adult confirmed: " + adultConfirmed);
-
-                        AgeSignalState.setAdsAllowed(adultConfirmed);
-                    }
-
-                    @Override
-                    public void onNotShared() {
-                        Log.d("BarLineXAge", "Age Signals: NOT_SHARED.");
-                        AgeSignalState.setAdsAllowed(false);
-                    }
-
-                    @Override
-                    public void onVerificationRequired() {
-                        Log.d("BarLineXAge",
-                                "Age Signals: VERIFICATION_REQUIRED.");
-                        AgeSignalState.setAdsAllowed(false);
-                    }
-
-                    @Override
-                    public void onError(Exception exception) {
-                        Log.e("BarLineXAge",
-                                "Age Signals error.", exception);
-                        AgeSignalState.setAdsAllowed(false);
-                    }
-                }
-        );
-    }
-
 }

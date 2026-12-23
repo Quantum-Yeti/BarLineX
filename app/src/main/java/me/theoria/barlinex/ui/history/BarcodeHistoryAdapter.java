@@ -40,6 +40,7 @@ import java.util.concurrent.Executors;
 
 import me.theoria.barlinex.R;
 import me.theoria.barlinex.data.local.BarcodeEntity;
+import me.theoria.barlinex.ui.common.BarcodeContentLinkHelper;
 
 public class BarcodeHistoryAdapter
         extends RecyclerView.Adapter<BarcodeHistoryAdapter.BarcodeViewHolder> {
@@ -144,6 +145,11 @@ public class BarcodeHistoryAdapter
                 barcode.barcodeContent != null
                         ? barcode.barcodeContent
                         : ""
+        );
+
+        BarcodeContentLinkHelper.makeClickable(
+                holder.itemView.getContext(),
+                holder.textBarcodeContent
         );
 
         // FORMAT
